@@ -708,6 +708,69 @@ function toggleMenu(){
 document.getElementById('nav-overlay').addEventListener('click',function(e){
   if(e.target===this)toggleMenu();
 });
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var convs=document.querySelectorAll('.mockup-sidebar .mockup-conv');
+  if(!convs.length)return;
+  var pool=[
+    [{m:'Hola, quería consultar sobre el ped...',t:'10:42',b:'2'},
+     {m:'Necesito cambiar la dirección de envío...',t:'11:05',b:'1'},
+     {m:'Gracias! Confirmáis que ya salió?',t:'12:30',b:''},
+     {m:'Quería saber si tenéis stock del...',t:'09:17',b:'3'},
+     {m:'Os mando la captura del error que me da...',t:'14:22',b:'1'},
+     {m:'Me podéis pasar la factura del mes?',t:'08:51',b:''},
+     {m:'Perfecto, he recibido el paquete!',t:'16:40',b:''},
+     {m:'Se puede hacer envío a Canarias?',t:'10:03',b:'1'},
+     {m:'El código de descuento no me funciona...',t:'13:15',b:'2'},
+     {m:'Tenéis tallas grandes en el modelo...',t:'11:48',b:''}],
+    [{m:'Adjunto la factura actualizada...',t:'09:15',b:''},
+     {m:'Re: Presupuesto Q1 — revisado y aprobado',t:'08:30',b:'1'},
+     {m:'Confirmación de reunión mañana 10h',t:'14:00',b:''},
+     {m:'Os envío el contrato firmado en PDF',t:'10:45',b:'1'},
+     {m:'FYI: cambio en las condiciones de pago',t:'16:20',b:''},
+     {m:'Solicitud de devolución ref. #4821',t:'09:50',b:'2'},
+     {m:'Pregunta sobre la integración API...',t:'11:30',b:'1'},
+     {m:'Newsletter de diciembre — borrador',t:'15:10',b:''},
+     {m:'Re: Incidencia servidor — resuelto',t:'07:45',b:''},
+     {m:'Propuesta de colaboración adjunta',t:'13:22',b:'1'}],
+    [{m:'Me interesa el plan Enterprise...',t:'Ayer',b:'1'},
+     {m:'Hola! Vi vuestro post y quiero info...',t:'12:05',b:'2'},
+     {m:'Podéis enviarme el catálogo?',t:'Ayer',b:''},
+     {m:'Hola, os escribo desde mi tienda...',t:'10:30',b:'1'},
+     {m:'Me encanta el diseño! Hacéis custom?',t:'15:44',b:''},
+     {m:'Quería preguntar por precios mayorista',t:'Ayer',b:'2'},
+     {m:'Acabo de hacer el pedido por la web!',t:'11:20',b:''},
+     {m:'Os he mencionado en mi último reel...',t:'14:15',b:'1'},
+     {m:'Tenéis cuenta de TikTok también?',t:'Ayer',b:''},
+     {m:'Hola! Soy influencer y me interesaría...',t:'09:33',b:'3'}]
+  ];
+  var idx=[0,0,0];
+  var delays=[7000,9000,11000];
+  function rotate(i){
+    var conv=convs[i];if(!conv)return;
+    var msg=conv.querySelector('.mockup-conv-msg');
+    var time=conv.querySelector('.mockup-conv-time');
+    var badge=conv.querySelector('.mockup-badge');
+    idx[i]=(idx[i]+1)%pool[i].length;
+    var d=pool[i][idx[i]];
+    msg.style.transition='opacity .3s';
+    msg.style.opacity='0';
+    if(time)time.style.opacity='0';
+    setTimeout(function(){
+      msg.textContent=d.m;
+      if(time)time.textContent=d.t;
+      if(badge){
+        if(d.b){badge.textContent=d.b;badge.style.display='';}
+        else badge.style.display='none';
+      }
+      msg.style.opacity='1';
+      if(time)time.style.opacity='1';
+    },300);
+  }
+  convs.forEach(function(_,i){
+    setInterval(function(){rotate(i)},delays[i]);
+  });
+})();
 </script>
 
 </body>
