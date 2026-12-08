@@ -181,7 +181,7 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 }
 .mockup-conv.active{background:var(--accent-soft)}
 .mockup-conv-avatar{
-  width:2rem;height:2rem;border-radius:50%;flex-shrink:0;
+  width:2rem;height:2rem;border-radius:22%;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
   font-size:.75rem;font-weight:700;color:#fff;
 }
@@ -265,6 +265,9 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 .hero>p{opacity:0;animation:heroIn .5s ease .12s forwards}
 .hero-actions{opacity:0;animation:heroIn .5s ease .24s forwards}
 .hero-mockup{opacity:0;animation:heroIn .7s ease .45s forwards}
+.hero-mockup .mockup-sidebar-header{opacity:0;animation:mockFade .4s ease .85s forwards}
+.hero-mockup .mockup-main-header{opacity:0;animation:mockFade .4s ease .85s forwards}
+.hero-mockup .mockup-compose{opacity:0;animation:mockFade .3s ease 2s forwards}
 .hero-mockup .mockup-conv{opacity:0;animation:mockSlide .45s ease forwards;animation-delay:.95s}
 .hero-mockup .mockup-conv:nth-child(3){animation-delay:1.15s}
 .hero-mockup .mockup-conv:nth-child(4){animation-delay:1.35s}
@@ -275,6 +278,7 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 .hero-mockup .mockup-channels{opacity:0;animation:mockFade .4s ease forwards;animation-delay:1.5s}
 @media(prefers-reduced-motion:reduce){
   .hero h1,.hero>p,.hero-actions,.hero-mockup,
+  .hero-mockup .mockup-sidebar-header,.hero-mockup .mockup-main-header,.hero-mockup .mockup-compose,
   .hero-mockup .mockup-conv,.hero-mockup .mockup-bubble,.hero-mockup .mockup-channels{opacity:1;animation:none}
 }
 .features{
