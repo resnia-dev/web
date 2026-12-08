@@ -24,9 +24,10 @@ func (b *Blog) Index(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	b.index.ExecuteTemplate(w, "base", map[string]interface{}{
 		"Title":       "Blog — Resnia",
-		"Description": "Product updates, engineering and company news.",
+		"Description": "Actualizaciones de producto, ingeniería y novedades.",
 		"Posts":       content.Published(b.posts),
 		"Domain":      b.domain,
+		"Path":        "/blog",
 	})
 }
 
@@ -47,5 +48,6 @@ func (b *Blog) Post(w http.ResponseWriter, r *http.Request) {
 		"Description": p.Description,
 		"Post":        p,
 		"Domain":      b.domain,
+		"Path":        "/blog/" + p.Slug,
 	})
 }

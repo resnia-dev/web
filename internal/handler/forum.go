@@ -32,7 +32,7 @@ func (h *Forum) Index(w http.ResponseWriter, r *http.Request) {
 
 	threads, err := h.store.List()
 	if err != nil {
-		http.Error(w, "internal error", 500)
+		h.errPage.Serve(w, r, 500)
 		return
 	}
 
@@ -66,10 +66,12 @@ func (h *Forum) Index(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	h.index.ExecuteTemplate(w, "base", map[string]interface{}{
-		"Title":       "Forum — Resnia",
-		"Description": "Community discussions about Resnia",
+		"Title":       "Foro — Resnia",
+		"Description": "Discusiones de la comunidad Resnia.",
 		"Domain":      h.domain,
+		"Path":        "/forum",
 		"Threads":     list,
 	})
 }
@@ -84,7 +86,7 @@ func (h *Forum) Thread(w http.ResponseWriter, r *http.Request) {
 
 	thread, err := h.store.Get(slug)
 	if err != nil {
-		http.Error(w, "internal error", 500)
+		h.errPage.Serve(w, r, 500)
 		return
 	}
 	if thread == nil {
@@ -99,10 +101,12 @@ func (h *Forum) Thread(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	h.thread.ExecuteTemplate(w, "base", map[string]interface{}{
-		"Title":       thread.Title + " — Resnia Forum",
+		"Title":       thread.Title + " — Foro Resnia",
 		"Description": thread.Title,
 		"Domain":      h.domain,
+		"Path":        "/forum/" + thread.Slug,
 		"Thread":      thread,
 		"Replies":     approved,
 	})

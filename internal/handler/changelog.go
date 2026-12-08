@@ -21,8 +21,9 @@ func (cl *Changelog) Index(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	cl.tmpl.ExecuteTemplate(w, "base", map[string]interface{}{
 		"Title":       "Changelog — Resnia",
-		"Description": "Product updates and release notes.",
+		"Description": "Actualizaciones de producto y notas de versión.",
 		"Posts":       content.Published(cl.posts),
 		"Domain":      cl.domain,
+		"Path":        "/changelog",
 	})
 }

@@ -78,13 +78,19 @@ func (h *Comments) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.mu.Lock()
+	now := time.Now()
+	for k, v := range h.rates {
+		if now.Sub(v) > 60*time.Second {
+			delete(h.rates, k)
+		}
+	}
 	last, exists := h.rates[ip]
-	if exists && time.Since(last) < 30*time.Second {
+	if exists && now.Sub(last) < 30*time.Second {
 		h.mu.Unlock()
 		jsonError(w, "too many comments, try again later", 429)
 		return
 	}
-	h.rates[ip] = time.Now()
+	h.rates[ip] = now
 	h.mu.Unlock()
 
 	id := make([]byte, 8)
@@ -97,7 +103,7 @@ func (h *Comments) Create(w http.ResponseWriter, r *http.Request) {
 		Email:     req.Email,
 		Body:      req.Body,
 		ParentID:  req.ParentID,
-		CreatedAt: time.Now().UTC(),
+		CreatedAt: now.UTC(),
 		Approved:  false,
 	}
 
@@ -119,4 +125,12 @@ func jsonError(w http.ResponseWriter, msg string, code int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
+}
+
+func JSONMethodNotAllowed(w http.ResponseWriter) {
+	jsonError(w, "method not allowed", 405)
+}
+
+func JSONNotFound(w http.ResponseWriter) {
+	jsonError(w, "not found", 404)
 }

@@ -6,17 +6,17 @@
 </article>
 
 <section id="comments" style="margin-top:3rem;border-top:1px solid var(--line);padding-top:2rem">
-<h2 style="font-size:1.25rem;font-weight:700;margin-bottom:1.5rem;border:none;padding:0">Comments</h2>
+<h2 style="font-size:1.25rem;font-weight:700;margin-bottom:1.5rem;border:none;padding:0">Comentarios</h2>
 <div id="comment-list" style="margin-bottom:2rem"></div>
 <form id="comment-form" style="display:flex;flex-direction:column;gap:.75rem;max-width:32rem">
   <div style="display:flex;gap:.75rem">
-    <input type="text" name="author" placeholder="Name" required style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
-    <input type="email" name="email" placeholder="Email (optional)" style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
+    <input type="text" name="author" placeholder="Nombre" required style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
+    <input type="email" name="email" placeholder="Email (opcional)" style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
   </div>
   <div style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-  <textarea name="body" placeholder="Leave a comment..." required rows="4" maxlength="4000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
+  <textarea name="body" placeholder="Escribe un comentario..." required rows="4" maxlength="4000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
   <div style="display:flex;align-items:center;gap:1rem">
-    <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Post comment</button>
+    <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Enviar</button>
     <span id="comment-status" style="font-size:.8125rem;color:var(--ink-faint)"></span>
   </div>
 </form>
@@ -34,13 +34,13 @@
       .then(function(r){return r.json()})
       .then(function(comments){
         if(!comments||!comments.length){
-          list.innerHTML='<p style="color:var(--ink-faint);font-size:.875rem">No comments yet. Be the first!</p>';
+          list.innerHTML='<p style="color:var(--ink-faint);font-size:.875rem">Aún no hay comentarios. Sé el primero.</p>';
           return;
         }
         var html='';
         comments.forEach(function(c){
           var d=new Date(c.created_at);
-          var date=d.toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'});
+          var date=d.toLocaleDateString('es',{year:'numeric',month:'short',day:'numeric'});
           html+='<div style="padding:1rem 0;border-bottom:1px solid var(--line)">';
           html+='<div style="display:flex;align-items:baseline;gap:.5rem;margin-bottom:.375rem">';
           html+='<strong style="font-size:.875rem">'+esc(c.author)+'</strong>';
@@ -52,7 +52,7 @@
         list.innerHTML=html;
       })
       .catch(function(){
-        list.innerHTML='<p style="color:var(--ink-faint);font-size:.875rem">Could not load comments.</p>';
+        list.innerHTML='<p style="color:var(--ink-faint);font-size:.875rem">No se pudieron cargar los comentarios.</p>';
       });
   }
 
@@ -64,7 +64,7 @@
     e.preventDefault();
     var btn=form.querySelector('button');
     btn.disabled=true;
-    status.textContent='Sending...';
+    status.textContent='Enviando...';
 
     fetch('/api/comments',{
       method:'POST',
@@ -84,12 +84,12 @@
         status.textContent=res.data.error;
         return;
       }
-      status.textContent='Comment submitted! It will appear after moderation.';
+      status.textContent='Comentario enviado. Aparecerá tras la moderación.';
       form.body.value='';
     })
     .catch(function(){
       btn.disabled=false;
-      status.textContent='Failed to send comment.';
+      status.textContent='Error al enviar el comentario.';
     });
   });
 
@@ -97,5 +97,5 @@
 })();
 </script>
 
-<p style="margin-top:2rem"><a href="/blog">&larr; Back to blog</a></p>
+<p style="margin-top:2rem"><a href="/blog">&larr; Volver al blog</a></p>
 {{end}}

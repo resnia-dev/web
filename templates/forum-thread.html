@@ -1,5 +1,5 @@
 {{define "content"}}
-<p style="margin-bottom:1.5rem"><a href="/forum">&larr; Back to forum</a></p>
+<p style="margin-bottom:1.5rem"><a href="/forum">&larr; Volver al foro</a></p>
 
 <article style="margin-bottom:2rem">
   <div style="display:flex;align-items:flex-start;gap:1rem">
@@ -10,8 +10,8 @@
     </div>
     <div style="flex:1">
       <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-        {{if .Thread.Pinned}}<span style="font-size:.6875rem;background:var(--accent-soft);color:var(--accent);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">PINNED</span>{{end}}
-        {{if .Thread.Locked}}<span style="font-size:.6875rem;background:var(--line);color:var(--ink-faint);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">LOCKED</span>{{end}}
+        {{if .Thread.Pinned}}<span style="font-size:.6875rem;background:var(--accent-soft);color:var(--accent);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">FIJADO</span>{{end}}
+        {{if .Thread.Locked}}<span style="font-size:.6875rem;background:var(--line);color:var(--ink-faint);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">CERRADO</span>{{end}}
         <h1 style="font-size:1.5rem;margin:0">{{.Thread.Title}}</h1>
       </div>
       <div style="font-size:.8125rem;color:var(--ink-faint);margin-top:.375rem">
@@ -24,7 +24,7 @@
 
 <section style="border-top:1px solid var(--line);padding-top:2rem">
   <h2 style="font-size:1.125rem;font-weight:700;margin-bottom:1.5rem;border:none;padding:0">
-    {{len .Replies}} {{if eq (len .Replies) 1}}Reply{{else}}Replies{{end}}
+    {{len .Replies}} {{if eq (len .Replies) 1}}respuesta{{else}}respuestas{{end}}
   </h2>
 
   {{if .Replies}}
@@ -45,18 +45,18 @@
     {{end}}
   </div>
   {{else}}
-  <p style="color:var(--ink-faint);font-size:.875rem">No replies yet.</p>
+  <p style="color:var(--ink-faint);font-size:.875rem">A&uacute;n no hay respuestas.</p>
   {{end}}
 
   {{if not .Thread.Locked}}
   <div style="margin-top:2rem">
-    <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">Leave a reply</h3>
+    <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">Responder</h3>
     <form id="reply-form" style="display:flex;flex-direction:column;gap:.75rem;max-width:32rem">
-      <input type="text" name="author" placeholder="Your name" required style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
+      <input type="text" name="author" placeholder="Tu nombre" required style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
       <div style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-      <textarea name="body" placeholder="Write a reply..." required rows="4" maxlength="4000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
+      <textarea name="body" placeholder="Escribe una respuesta..." required rows="4" maxlength="4000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
       <div style="display:flex;align-items:center;gap:1rem">
-        <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Post reply</button>
+        <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Enviar respuesta</button>
         <span id="reply-status" style="font-size:.8125rem;color:var(--ink-faint)"></span>
       </div>
     </form>
@@ -90,7 +90,7 @@
       e.preventDefault();
       var btn=form.querySelector('button[type=submit]');
       btn.disabled=true;
-      status.textContent='Sending...';
+      status.textContent='Enviando...';
 
       fetch('/api/forum/'+encodeURIComponent(slug)+'/replies',{
         method:'POST',
@@ -105,10 +105,10 @@
       .then(function(res){
         btn.disabled=false;
         if(res.data.error){status.textContent=res.data.error;return}
-        status.textContent='Reply submitted! It will appear after moderation.';
+        status.textContent='Respuesta enviada. Aparecerá tras la moderación.';
         form.body.value='';
       })
-      .catch(function(){btn.disabled=false;status.textContent='Failed to send reply.'});
+      .catch(function(){btn.disabled=false;status.textContent='Error al enviar la respuesta.'});
     });
   }
 })();

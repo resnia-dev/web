@@ -124,11 +124,11 @@ func main() {
 			forum.CreateThread(w, r)
 			return
 		}
-		http.Error(w, "method not allowed", 405)
+		handler.JSONMethodNotAllowed(w)
 	})
 	mux.HandleFunc("/api/forum/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			http.Error(w, "method not allowed", 405)
+			handler.JSONMethodNotAllowed(w)
 			return
 		}
 		path := r.URL.Path
@@ -138,7 +138,7 @@ func main() {
 		case strings.HasSuffix(path, "/vote"):
 			forum.VoteThread(w, r)
 		default:
-			http.NotFound(w, r)
+			handler.JSONNotFound(w)
 		}
 	})
 
@@ -149,7 +149,7 @@ func main() {
 		case http.MethodPost:
 			comments.Create(w, r)
 		default:
-			http.Error(w, "method not allowed", 405)
+			handler.JSONMethodNotAllowed(w)
 		}
 	})
 
@@ -160,7 +160,7 @@ func main() {
 		case http.MethodDelete:
 			subscribe.Unsubscribe(w, r)
 		default:
-			http.Error(w, "method not allowed", 405)
+			handler.JSONMethodNotAllowed(w)
 		}
 	})
 

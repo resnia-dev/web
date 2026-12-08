@@ -40,6 +40,7 @@ func (e *ErrorPage) Serve(w http.ResponseWriter, r *http.Request, code int) {
 		"Title":       msg[0] + " — Resnia",
 		"Description": msg[1],
 		"Domain":      e.domain,
+		"Path":        r.URL.Path,
 		"Code":        code,
 		"Message":     msg[0],
 		"Detail":      msg[1],

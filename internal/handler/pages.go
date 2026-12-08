@@ -25,6 +25,7 @@ func (p *Pages) Landing(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	p.landing.ExecuteTemplate(w, "landing", map[string]interface{}{
 		"Domain": p.domain,
+		"Path":   "/",
 	})
 }
 
@@ -34,6 +35,7 @@ func (p *Pages) Privacy(w http.ResponseWriter, r *http.Request) {
 		"Title":       "Privacidad — Resnia",
 		"Description": "Como Resnia trata tus datos personales.",
 		"Domain":      p.domain,
+		"Path":        "/privacy",
 	})
 }
 
@@ -43,5 +45,6 @@ func (p *Pages) Terms(w http.ResponseWriter, r *http.Request) {
 		"Title":       "Terminos — Resnia",
 		"Description": "Terminos y condiciones de uso de Resnia.",
 		"Domain":      p.domain,
+		"Path":        "/terms",
 	})
 }

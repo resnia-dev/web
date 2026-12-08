@@ -1,6 +1,6 @@
 {{define "content"}}
 <h1>Changelog</h1>
-<p style="color:var(--ink-soft);margin-bottom:2rem">Product updates and release notes.</p>
+<p style="color:var(--ink-soft);margin-bottom:2rem">Actualizaciones de producto y notas de versi&oacute;n.</p>
 {{range .Posts}}
 <article style="padding:1.5rem 0;border-bottom:1px solid var(--line)">
 <h2 style="border:none;padding:0;margin:0 0 .25rem">{{.Title}}</h2>
@@ -8,6 +8,6 @@
 <div class="post-content">{{safeHTML .HTML}}</div>
 </article>
 {{else}}
-<p>No releases yet.</p>
+<p>A&uacute;n no hay novedades.</p>
 {{end}}
 {{end}}

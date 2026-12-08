@@ -1,20 +1,20 @@
 {{define "content"}}
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem">
-  <h1 style="margin:0;border:none">Forum</h1>
-  <button id="new-thread-btn" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">New thread</button>
+  <h1 style="margin:0;border:none">Foro</h1>
+  <button id="new-thread-btn" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Nuevo hilo</button>
 </div>
 
 <div id="new-thread-form" style="display:none;margin-bottom:2rem;padding:1.5rem;background:var(--surface);border:1px solid var(--line);border-radius:.5rem">
   <form style="display:flex;flex-direction:column;gap:.75rem">
-    <input type="text" name="title" placeholder="Thread title" required maxlength="200" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;font-weight:600">
+    <input type="text" name="title" placeholder="T&iacute;tulo del hilo" required maxlength="200" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;font-weight:600">
     <div style="display:flex;gap:.75rem">
-      <input type="text" name="author" placeholder="Your name" required style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
+      <input type="text" name="author" placeholder="Tu nombre" required style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
     </div>
     <div style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-    <textarea name="body" placeholder="What's on your mind?" required rows="5" maxlength="10000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
+    <textarea name="body" placeholder="&iquest;Qu&eacute; quieres comentar?" required rows="5" maxlength="10000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
     <div style="display:flex;align-items:center;gap:1rem">
-      <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Submit</button>
-      <button type="button" id="cancel-thread" style="padding:.5rem 1.25rem;background:transparent;color:var(--ink-soft);border:1px solid var(--line);border-radius:.375rem;font-size:.875rem;cursor:pointer">Cancel</button>
+      <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Publicar</button>
+      <button type="button" id="cancel-thread" style="padding:.5rem 1.25rem;background:transparent;color:var(--ink-soft);border:1px solid var(--line);border-radius:.375rem;font-size:.875rem;cursor:pointer">Cancelar</button>
       <span id="thread-status" style="font-size:.8125rem;color:var(--ink-faint)"></span>
     </div>
   </form>
@@ -30,21 +30,21 @@
     </div>
     <div style="flex:1;min-width:0">
       <div style="display:flex;align-items:center;gap:.5rem">
-        {{if .Pinned}}<span style="font-size:.6875rem;background:var(--accent-soft);color:var(--accent);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">PINNED</span>{{end}}
-        {{if .Locked}}<span style="font-size:.6875rem;background:var(--line);color:var(--ink-faint);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">LOCKED</span>{{end}}
+        {{if .Pinned}}<span style="font-size:.6875rem;background:var(--accent-soft);color:var(--accent);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">FIJADO</span>{{end}}
+        {{if .Locked}}<span style="font-size:.6875rem;background:var(--line);color:var(--ink-faint);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">CERRADO</span>{{end}}
         <h2 style="font-size:1rem;font-weight:600;margin:0;border:none;padding:0;color:var(--ink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{.Title}}</h2>
       </div>
       <div style="display:flex;align-items:center;gap:.75rem;margin-top:.25rem;font-size:.8125rem;color:var(--ink-faint)">
         <span>{{.Author}}</span>
         <span>{{.CreatedAt.Format "2 Jan 2006"}}</span>
-        <span>{{.ReplyCount}} {{if eq .ReplyCount 1}}reply{{else}}replies{{end}}</span>
+        <span>{{.ReplyCount}} {{if eq .ReplyCount 1}}respuesta{{else}}respuestas{{end}}</span>
       </div>
     </div>
   </a>
   {{end}}
 </div>
 {{else}}
-<p style="color:var(--ink-faint);text-align:center;padding:3rem 0;font-size:.875rem">No threads yet. Start the first discussion!</p>
+<p style="color:var(--ink-faint);text-align:center;padding:3rem 0;font-size:.875rem">A&uacute;n no hay hilos. Abre el primero.</p>
 {{end}}
 
 <script>
@@ -62,7 +62,7 @@
     e.preventDefault();
     var submit=form.querySelector('button[type=submit]');
     submit.disabled=true;
-    status.textContent='Submitting...';
+    status.textContent='Enviando...';
 
     fetch('/api/forum/threads',{
       method:'POST',
@@ -78,10 +78,10 @@
     .then(function(res){
       submit.disabled=false;
       if(res.data.error){status.textContent=res.data.error;return}
-      status.textContent='Thread submitted! It will appear after moderation.';
+      status.textContent='Hilo enviado. Aparecerá tras la moderación.';
       form.title.value='';form.body.value='';
     })
-    .catch(function(){submit.disabled=false;status.textContent='Failed to submit thread.'});
+    .catch(function(){submit.disabled=false;status.textContent='Error al enviar el hilo.'});
   });
 })();
 </script>
