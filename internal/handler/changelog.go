@@ -7,7 +7,6 @@ import (
 	"github.com/resnia-dev/web/internal/content"
 )
 
-// Changelog serves the changelog listing page.
 type Changelog struct {
 	tmpl   *template.Template
 	posts  []content.Post
@@ -20,9 +19,9 @@ func NewChangelog(tmpl *template.Template, posts []content.Post, domain string) 
 
 func (cl *Changelog) Index(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	cl.tmpl.ExecuteTemplate(w, "changelog.html", map[string]interface{}{
+	cl.tmpl.ExecuteTemplate(w, "base", map[string]interface{}{
 		"Title":       "Changelog — Resnia",
-		"Description": "What's new in Resnia. Product updates and release notes.",
+		"Description": "Product updates and release notes.",
 		"Posts":       cl.posts,
 		"Domain":      cl.domain,
 	})

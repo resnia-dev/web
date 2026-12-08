@@ -4,7 +4,7 @@
 {{range .Posts}}
 <li>
 <h2><a href="/blog/{{.Slug}}">{{.Title}}</a></h2>
-<span class="post-meta">{{.Date.Format "January 2, 2006"}}</span>
+<span class="meta">{{.Date.Format "2 January 2006"}}</span>
 <p>{{.Description}}</p>
 </li>
 {{else}}
@@ -12,4 +12,3 @@
 {{end}}
 </ul>
 {{end}}
-{{template "base" .}}

@@ -1,8 +1,584 @@
-{{define "content"}}
-<div style="text-align:center;padding:4rem 0">
-<h1 style="font-size:2.5rem;margin-bottom:1rem">Shared inbox for teams</h1>
-<p style="font-size:1.25rem;color:var(--muted);max-width:36rem;margin:0 auto 2rem">Email, WhatsApp, and more in one place. The only shared inbox where even we can't read your messages.</p>
-<a href="https://app.{{.Domain}}/signup" style="display:inline-block;background:var(--accent);color:#fff;padding:.75rem 2rem;border-radius:.25rem;font-weight:600">Get started</a>
+{{define "landing"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resnia — Shared inbox para equipos</title>
+<meta name="description" content="Un inbox para todo tu equipo. Email, WhatsApp, Telegram, Instagram y m&aacute;s en un solo lugar.">
+<meta property="og:title" content="Resnia — Shared inbox para equipos">
+<meta property="og:description" content="Un inbox para todo tu equipo. Email, WhatsApp, Telegram, Instagram y m&aacute;s en un solo lugar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://{{.Domain}}">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a2e'/%3E%3Ctext x='32' y='46' font-family='system-ui' font-size='40' font-weight='700' fill='%23e94560' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#f6f7f9;
+  --surface:#ffffff;
+  --line:#e6e8ec;
+  --ink:#1b1f27;
+  --ink-soft:#586174;
+  --ink-faint:#9aa3b2;
+  --accent:#2563eb;
+  --accent-soft:#eff4ff;
+  --on-accent:#ffffff;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --base:#0f141b;
+    --surface:#181f29;
+    --line:#2b333f;
+    --ink:#e9edf3;
+    --ink-soft:#a8b2c0;
+    --ink-faint:#6a7482;
+    --accent:#4f8dff;
+    --accent-soft:#1a2744;
+    --on-accent:#ffffff;
+    color-scheme:dark;
+  }
+}
+[data-theme="dark"]{
+  --base:#0f141b;
+  --surface:#181f29;
+  --line:#2b333f;
+  --ink:#e9edf3;
+  --ink-soft:#a8b2c0;
+  --ink-faint:#6a7482;
+  --accent:#4f8dff;
+  --accent-soft:#1a2744;
+  --on-accent:#ffffff;
+  color-scheme:dark;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  background:var(--base);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:64rem;margin:0 auto;padding:0 1.5rem}
+nav{border-bottom:1px solid var(--line);background:var(--surface)}
+nav .container{display:flex;align-items:center;justify-content:space-between;padding-top:.875rem;padding-bottom:.875rem}
+.logo{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--ink)}
+.logo svg{width:2rem;height:2rem}
+.logo span{font-size:1.25rem;font-weight:700}
+.nav-links{display:flex;align-items:center;gap:1.5rem}
+.nav-links a.link{color:var(--ink-soft);font-size:.875rem;font-weight:500;transition:color .12s}
+.nav-links a.link:hover{color:var(--ink);text-decoration:none}
+.btn{
+  display:inline-block;
+  padding:.5rem 1.25rem;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.875rem;font-weight:600;
+  border-radius:.5rem;border:none;cursor:pointer;
+  transition:opacity .15s;
+}
+.btn:hover{opacity:.9;text-decoration:none}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--base)}
+.hero{padding:4.5rem 0 3rem;text-align:center}
+.hero h1{
+  font-size:clamp(2rem,5vw,3.25rem);
+  font-weight:800;
+  line-height:1.12;
+  letter-spacing:-.025em;
+  max-width:42rem;
+  margin:0 auto;
+}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{
+  margin:1.25rem auto 2.25rem;
+  max-width:34rem;
+  font-size:1.0625rem;
+  color:var(--ink-soft);
+}
+.hero-actions{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap}
+.hero-mockup{
+  margin:3.5rem auto 0;
+  max-width:56rem;
+  border-radius:.875rem;
+  border:1px solid var(--line);
+  background:var(--surface);
+  box-shadow:0 20px 60px -12px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.03);
+  overflow:hidden;
+}
+.mockup-bar{
+  display:flex;align-items:center;gap:.375rem;
+  padding:.625rem 1rem;
+  background:var(--base);border-bottom:1px solid var(--line);
+}
+.mockup-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--line)}
+.mockup-body{display:flex;min-height:20rem}
+.mockup-rail{
+  width:3.25rem;flex-shrink:0;
+  border-right:1px solid var(--line);
+  padding:.75rem 0;
+  display:flex;flex-direction:column;align-items:center;gap:.625rem;
+}
+.mockup-rail-icon{
+  width:2rem;height:2rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);
+}
+.mockup-rail-icon.active{background:var(--accent-soft);color:var(--accent)}
+.mockup-rail-icon svg{width:1.125rem;height:1.125rem}
+.mockup-sidebar{
+  width:16rem;flex-shrink:0;
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+}
+.mockup-sidebar-header{
+  padding:.75rem 1rem;
+  font-size:.75rem;font-weight:700;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.mockup-conv{
+  padding:.625rem 1rem;
+  display:flex;gap:.5rem;
+  border-bottom:1px solid var(--line);
+  cursor:default;
+  transition:background .12s;
+}
+.mockup-conv.active{background:var(--accent-soft)}
+.mockup-conv-avatar{
+  width:2rem;height:2rem;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;color:#fff;
+}
+.mockup-conv-body{flex:1;min-width:0}
+.mockup-conv-name{font-size:.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mockup-conv-msg{font-size:.6875rem;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.125rem}
+.mockup-conv-meta{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}
+.mockup-conv-time{font-size:.5625rem;color:var(--ink-faint)}
+.mockup-badge{
+  width:1.125rem;height:1.125rem;border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.5625rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.mockup-channel{
+  display:inline-flex;align-items:center;gap:.25rem;
+  font-size:.5625rem;color:var(--ink-faint);font-weight:500;
+}
+.mockup-channel svg{width:.75rem;height:.75rem}
+.mockup-main{flex:1;display:flex;flex-direction:column}
+.mockup-main-header{
+  padding:.75rem 1rem;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:.5rem;
+}
+.mockup-main-header .name{font-size:.8125rem;font-weight:600}
+.mockup-main-header .tag{
+  font-size:.5625rem;font-weight:600;text-transform:uppercase;
+  padding:.125rem .375rem;border-radius:9999px;
+  background:#dcfce7;color:#16a34a;
+}
+.mockup-thread{flex:1;padding:1rem;display:flex;flex-direction:column;gap:.75rem;overflow:hidden}
+.mockup-bubble{
+  max-width:75%;padding:.5rem .75rem;border-radius:.625rem;
+  font-size:.75rem;line-height:1.5;
+}
+.mockup-bubble.in{
+  align-self:flex-start;
+  background:var(--base);border:1px solid var(--line);
+  color:var(--ink);
+}
+.mockup-bubble.out{
+  align-self:flex-end;
+  background:var(--accent);color:var(--on-accent);
+}
+.mockup-bubble .ts{font-size:.5625rem;color:var(--ink-faint);margin-top:.25rem}
+.mockup-bubble.out .ts{color:rgba(255,255,255,.6)}
+.mockup-compose{
+  padding:.625rem 1rem;
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:.5rem;
+}
+.mockup-compose-input{
+  flex:1;padding:.375rem .625rem;
+  border-radius:.375rem;border:1px solid var(--line);
+  background:var(--base);
+  font-size:.6875rem;color:var(--ink-faint);
+}
+.mockup-compose-btn{
+  padding:.375rem .625rem;border-radius:.375rem;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.6875rem;font-weight:600;border:none;
+}
+.channels{padding:0 0 4rem;text-align:center}
+.channels p{font-size:.8125rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:1.25rem}
+.channel-strip{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.channel-pill{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.5rem 1rem;border-radius:9999px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.8125rem;font-weight:500;color:var(--ink);
+  transition:border-color .15s;
+}
+.channel-pill:hover{border-color:var(--accent)}
+.channel-pill svg{width:1.125rem;height:1.125rem;flex-shrink:0}
+.channel-pill .soon{
+  font-size:.5625rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  padding:.125rem .375rem;border-radius:9999px;
+  background:var(--accent-soft);color:var(--accent);
+}
+.features{
+  border-top:1px solid var(--line);
+  background:var(--surface);
+  padding:4.5rem 0;
+}
+.features-header{text-align:center;margin-bottom:3rem}
+.features-header h2{font-size:1.75rem;font-weight:700;letter-spacing:-.015em}
+.features-header p{color:var(--ink-soft);margin-top:.5rem;font-size:1rem}
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2rem;
+}
+.feature{
+  padding:1.75rem;border-radius:.75rem;
+  border:1px solid var(--line);background:var(--base);
+  transition:border-color .15s;
+}
+.feature:hover{border-color:var(--accent)}
+.feature-icon{
+  width:2.75rem;height:2.75rem;
+  margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:.625rem;
+  background:var(--accent-soft);color:var(--accent);
+}
+.feature-icon svg{width:1.25rem;height:1.25rem}
+.feature h3{font-size:.9375rem;font-weight:600;margin-bottom:.375rem}
+.feature p{font-size:.8125rem;color:var(--ink-soft);line-height:1.55}
+.how{padding:4.5rem 0;text-align:center}
+.how h2{font-size:1.75rem;font-weight:700;letter-spacing:-.015em;margin-bottom:3rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;text-align:center}
+.step-num{
+  width:2.25rem;height:2.25rem;
+  margin:0 auto .875rem;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.875rem;font-weight:700;
+}
+.step h3{font-size:.9375rem;font-weight:600;margin-bottom:.25rem}
+.step p{font-size:.8125rem;color:var(--ink-soft);max-width:18rem;margin:0 auto;line-height:1.55}
+.cta{
+  border-top:1px solid var(--line);
+  background:var(--surface);
+  padding:4rem 0;text-align:center;
+}
+.cta h2{font-size:1.5rem;font-weight:700;margin-bottom:.5rem}
+.cta p{color:var(--ink-soft);margin-bottom:1.5rem}
+footer{
+  border-top:1px solid var(--line);
+  padding:3rem 0 1.5rem;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:2fr repeat(3,1fr);
+  gap:2rem;
+}
+.footer-brand .logo{margin-bottom:.75rem}
+.footer-brand p{font-size:.8125rem;color:var(--ink-soft);max-width:18rem;line-height:1.5}
+.footer-col h4{
+  font-size:.625rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--ink-faint);margin-bottom:.75rem;
+}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.375rem}
+.footer-col a{font-size:.8125rem;color:var(--ink-soft);transition:color .12s}
+.footer-col a:hover{color:var(--accent);text-decoration:none}
+.footer-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:2.5rem;padding-top:1.25rem;
+  border-top:1px solid var(--line);
+}
+.footer-bottom p{color:var(--ink-faint);font-size:.6875rem}
+.footer-bottom-links{display:flex;gap:1.25rem}
+.footer-bottom-links a{font-size:.6875rem;color:var(--ink-faint)}
+.footer-bottom-links a:hover{color:var(--accent);text-decoration:none}
+@media(max-width:768px){
+  .features-grid,.steps{grid-template-columns:1fr}
+  .hero{padding:3rem 0 2rem}
+  .footer-grid{grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .footer-brand{grid-column:1/-1}
+  .footer-bottom{flex-direction:column;gap:.5rem;text-align:center}
+  .channel-strip{gap:.75rem}
+  .mockup-sidebar{display:none}
+  .mockup-body{min-height:14rem}
+}
+@media(max-width:480px){
+  .hero-actions{flex-direction:column;align-items:center}
+  .footer-grid{gap:1rem .75rem}
+  .hero-mockup{border-radius:.5rem;margin-top:2.5rem}
+  .mockup-rail{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="container">
+  <a href="/" class="logo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1a2e"/><text x="32" y="46" font-family="system-ui" font-size="40" font-weight="700" fill="#e94560" text-anchor="middle">R</text></svg>
+    <span>resnia</span>
+  </a>
+  <div class="nav-links">
+    <a href="/blog" class="link">Blog</a>
+    <a href="/changelog" class="link">Changelog</a>
+    <a href="https://docs.{{.Domain}}" class="link">Docs</a>
+    <a href="https://app.{{.Domain}}/login" class="btn">Entrar</a>
+  </div>
 </div>
-{{end}}
-{{template "base" .}}
+</nav>
+
+<section class="hero">
+<div class="container">
+  <h1>Todos tus canales,<br><em>un solo inbox</em></h1>
+  <p>Email, WhatsApp, Telegram, Instagram y m&aacute;s. Un equipo, una bandeja, cero mensajes perdidos.</p>
+  <div class="hero-actions">
+    <a href="https://app.{{.Domain}}/signup" class="btn">Empezar gratis</a>
+    <a href="https://docs.{{.Domain}}" class="btn btn-ghost">Ver documentaci&oacute;n</a>
+  </div>
+  <div class="hero-mockup">
+    <div class="mockup-bar"><span class="mockup-dot"></span><span class="mockup-dot"></span><span class="mockup-dot"></span></div>
+    <div class="mockup-body">
+      <div class="mockup-rail">
+        <div class="mockup-rail-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <div class="mockup-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="mockup-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <div class="mockup-rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>
+      </div>
+      <div class="mockup-sidebar">
+        <div class="mockup-sidebar-header"><span>Abiertas &nbsp;3</span><span style="color:var(--accent);font-size:.875rem">+</span></div>
+        <div class="mockup-conv active">
+          <div class="mockup-conv-avatar" style="background:#25D366">W</div>
+          <div class="mockup-conv-body">
+            <div class="mockup-conv-name">Laura Mart&iacute;nez</div>
+            <div class="mockup-conv-msg">Hola, quer&iacute;a consultar sobre el ped...</div>
+          </div>
+          <div class="mockup-conv-meta">
+            <span class="mockup-conv-time">10:42</span>
+            <span class="mockup-badge">2</span>
+          </div>
+        </div>
+        <div class="mockup-conv">
+          <div class="mockup-conv-avatar" style="background:#4f8dff">@</div>
+          <div class="mockup-conv-body">
+            <div class="mockup-conv-name">Carlos Rivera</div>
+            <div class="mockup-conv-msg">Adjunto la factura actualizada...</div>
+          </div>
+          <div class="mockup-conv-meta"><span class="mockup-conv-time">09:15</span></div>
+        </div>
+        <div class="mockup-conv">
+          <div class="mockup-conv-avatar" style="background:#E1306C">I</div>
+          <div class="mockup-conv-body">
+            <div class="mockup-conv-name">Marta G&oacute;mez</div>
+            <div class="mockup-conv-msg">Me interesa el plan Enterprise...</div>
+          </div>
+          <div class="mockup-conv-meta">
+            <span class="mockup-conv-time">Ayer</span>
+            <span class="mockup-badge">1</span>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-main">
+        <div class="mockup-main-header">
+          <div class="mockup-conv-avatar" style="background:#25D366;width:1.75rem;height:1.75rem;font-size:.625rem">W</div>
+          <div>
+            <span class="name">Laura Mart&iacute;nez</span>
+            <span class="mockup-channel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg> WhatsApp</span>
+          </div>
+          <div style="margin-left:auto"><span class="mockup-main-header tag">Abierta</span></div>
+        </div>
+        <div class="mockup-thread">
+          <div class="mockup-bubble in">Hola, quer&iacute;a consultar sobre el pedido #4821. No me lleg&oacute; la confirmaci&oacute;n.<div class="ts">10:40</div></div>
+          <div class="mockup-bubble in">Pueden verificar?<div class="ts">10:42</div></div>
+          <div class="mockup-bubble out">Hola Laura! Acabo de verificarlo, tu pedido est&aacute; confirmado y en preparaci&oacute;n. Te reenv&iacute;o el comprobante ahora mismo.<div class="ts">10:45</div></div>
+        </div>
+        <div class="mockup-compose">
+          <div class="mockup-compose-input">Escribe un mensaje...</div>
+          <div class="mockup-compose-btn">Enviar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="channels">
+<div class="container">
+  <p>Canales soportados</p>
+  <div class="channel-strip">
+    <span class="channel-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13 2 7"/></svg>
+      Email
+    </span>
+    <span class="channel-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+      WhatsApp
+    </span>
+    <span class="channel-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+      Telegram <span class="soon">Pronto</span>
+    </span>
+    <span class="channel-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/></svg>
+      Instagram <span class="soon">Pronto</span>
+    </span>
+    <span class="channel-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      Facebook <span class="soon">Pronto</span>
+    </span>
+    <span class="channel-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M8 10a2 2 0 100 4 2 2 0 000-4z"/><path d="M16 10a2 2 0 100 4 2 2 0 000-4z"/></svg>
+      WeChat <span class="soon">Pronto</span>
+    </span>
+  </div>
+</div>
+</section>
+
+<section class="features">
+<div class="container">
+  <div class="features-header">
+    <h2>Todo lo que necesita tu equipo</h2>
+    <p>Herramientas dise&ntilde;adas para resolver r&aacute;pido y colaborar mejor.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
+      <h3>Inbox unificado</h3>
+      <p>Cada mensaje de cada canal llega a la misma bandeja. Sin cambiar de pesta&ntilde;a, sin perder contexto.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <h3>Colaboraci&oacute;n en equipo</h3>
+      <p>Asigna conversaciones, a&ntilde;ade notas internas, etiqueta y prioriza. Cada agente sabe qu&eacute; hacer.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <h3>Automatizaci&oacute;n</h3>
+      <p>Reglas que asignan, etiquetan y cambian prioridad autom&aacute;ticamente seg&uacute;n condiciones.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <h3>B&uacute;squeda global</h3>
+      <p>Busca en todos los mensajes de todas las conversaciones. Cmd-K para acceso instant&aacute;neo.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      </div>
+      <h3>Analytics y CSAT</h3>
+      <p>Volumen, tiempos de respuesta y satisfacci&oacute;n del cliente. M&eacute;tricas que importan.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <h3>Integraciones</h3>
+      <p>API REST y WebSocket en tiempo real. Conecta Resnia con tus herramientas favoritas.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="how">
+<div class="container">
+  <h2>Tres pasos y listo</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Conecta tus canales</h3>
+      <p>A&ntilde;ade tu email corporativo, vincula WhatsApp Business o cualquier canal soportado.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Invita a tu equipo</h3>
+      <p>Cada agente recibe sus conversaciones asignadas con notificaciones en tiempo real.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Resuelve m&aacute;s r&aacute;pido</h3>
+      <p>Respuestas predefinidas, notas internas y automatizaciones que eliminan el trabajo repetitivo.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="cta">
+<div class="container">
+  <h2>Prueba Resnia hoy</h2>
+  <p>Gratis para equipos de hasta 2 agentes. Sin tarjeta.</p>
+  <a href="https://app.{{.Domain}}/signup" class="btn">Crear cuenta</a>
+</div>
+</section>
+
+<footer>
+<div class="container">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1a2e"/><text x="32" y="46" font-family="system-ui" font-size="40" font-weight="700" fill="#e94560" text-anchor="middle">R</text></svg>
+        <span>resnia</span>
+      </a>
+      <p>Shared inbox multicanal para equipos que necesitan responder r&aacute;pido desde cualquier plataforma.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Producto</h4>
+      <ul>
+        <li><a href="https://app.{{.Domain}}/signup">Empezar gratis</a></li>
+        <li><a href="https://app.{{.Domain}}/login">Iniciar sesi&oacute;n</a></li>
+        <li><a href="https://api.{{.Domain}}/v1/health">Estado API</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Recursos</h4>
+      <ul>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+        <li><a href="https://docs.{{.Domain}}">Documentaci&oacute;n</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="/privacy">Privacidad</a></li>
+        <li><a href="/terms">T&eacute;rminos</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Ricard Penin. Todos los derechos reservados.</p>
+    <div class="footer-bottom-links">
+      <a href="mailto:hola@resnia.com">hola@resnia.com</a>
+    </div>
+  </div>
+</div>
+</footer>
+
+<script>
+if(document.cookie.indexOf('resnia_session=1')!==-1){
+  var h=window.location.hostname;
+  window.location.href=window.location.protocol+'//app.'+h+'/conversations';
+}
+</script>
+
+</body>
+</html>{{end}}

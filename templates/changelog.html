@@ -1,15 +1,13 @@
 {{define "content"}}
 <h1>Changelog</h1>
-<ul class="post-list">
+<p style="color:var(--ink-soft);margin-bottom:2rem">Product updates and release notes.</p>
 {{range .Posts}}
-<li>
-<h2>{{.Title}}</h2>
-<span class="post-meta">{{.Date.Format "January 2, 2006"}}</span>
+<article style="padding:1.5rem 0;border-bottom:1px solid var(--line)">
+<h2 style="border:none;padding:0;margin:0 0 .25rem">{{.Title}}</h2>
+<div class="post-meta">{{.Date.Format "2 January 2006"}}</div>
 <div class="post-content">{{safeHTML .HTML}}</div>
-</li>
+</article>
 {{else}}
-<li><p>No changelog entries yet.</p></li>
+<p>No releases yet.</p>
 {{end}}
-</ul>
 {{end}}
-{{template "base" .}}

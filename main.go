@@ -27,12 +27,16 @@ var blogFS embed.FS
 //go:embed content/changelog/*.md
 var changelogFS embed.FS
 
+var funcMap = template.FuncMap{
+	"safeHTML": func(s string) template.HTML { return template.HTML(s) },
+}
+
+func pageTmpl(files ...string) *template.Template {
+	return template.Must(template.New("").Funcs(funcMap).ParseFS(templateFS, files...))
+}
+
 func main() {
 	cfg := config.Load()
-
-	tmpl := template.Must(template.New("").Funcs(template.FuncMap{
-		"safeHTML": func(s string) template.HTML { return template.HTML(s) },
-	}).ParseFS(templateFS, "templates/*.html"))
 
 	blogPosts, err := content.Load(blogFS, "content/blog")
 	if err != nil {
@@ -44,11 +48,25 @@ func main() {
 		log.Fatalf("load changelog: %v", err)
 	}
 
-	pages := handler.NewPages(tmpl, cfg.BaseDomain)
-	blog := handler.NewBlog(tmpl, blogPosts, cfg.BaseDomain)
+	base := "templates/base.html"
+	pages := handler.NewPages(
+		pageTmpl("templates/landing.html"),
+		pageTmpl(base, "templates/privacy.html"),
+		pageTmpl(base, "templates/terms.html"),
+		cfg.BaseDomain,
+	)
+	blog := handler.NewBlog(
+		pageTmpl(base, "templates/blog-index.html"),
+		pageTmpl(base, "templates/blog-post.html"),
+		blogPosts,
+		cfg.BaseDomain,
+	)
+	changelog := handler.NewChangelog(
+		pageTmpl(base, "templates/changelog.html"),
+		changelogPosts,
+		cfg.BaseDomain,
+	)
 	seo := handler.NewSEO(blogPosts, cfg.BaseDomain)
-
-	changelog := handler.NewChangelog(tmpl, changelogPosts, cfg.BaseDomain)
 
 	mux := http.NewServeMux()
 

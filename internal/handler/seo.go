@@ -7,7 +7,6 @@ import (
 	"github.com/resnia-dev/web/internal/content"
 )
 
-// SEO serves sitemap.xml and robots.txt for search engine crawlers.
 type SEO struct {
 	posts  []content.Post
 	domain string
@@ -27,7 +26,7 @@ func (s *SEO) Sitemap(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, `<?xml version="1.0" encoding="UTF-8"?>`)
 	fmt.Fprint(w, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
 
-	pages := []string{"/", "/blog", "/privacy", "/terms"}
+	pages := []string{"/", "/blog", "/changelog", "/privacy", "/terms"}
 	for _, p := range pages {
 		fmt.Fprintf(w, "<url><loc>https://%s%s</loc></url>", s.domain, p)
 	}

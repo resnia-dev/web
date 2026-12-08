@@ -1,8 +1,8 @@
 {{define "base"}}<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{.Title}}</title>
 <meta name="description" content="{{.Description}}">
 <meta property="og:title" content="{{.Title}}">
@@ -11,51 +11,156 @@
 <meta property="og:url" content="https://{{.Domain}}">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://{{.Domain}}">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a2e'/%3E%3Ctext x='32' y='46' font-family='system-ui' font-size='40' font-weight='700' fill='%23e94560' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#fff;--fg:#111;--muted:#666;--border:#e5e5e5;--accent:#0a8f5c;--accent-hover:#07734a;--code-bg:#f5f5f5;--max:48rem}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--fg:#e5e5e5;--muted:#999;--border:#333;--accent:#2dd88a;--accent-hover:#26b874;--code-bg:#1a1a1a}}
-:root[data-theme="dark"]{--bg:#111;--fg:#e5e5e5;--muted:#999;--border:#333;--accent:#2dd88a;--accent-hover:#26b874;--code-bg:#1a1a1a}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#f6f7f9;--surface:#ffffff;--line:#e6e8ec;
+  --ink:#1b1f27;--ink-soft:#586174;--ink-faint:#9aa3b2;
+  --accent:#2563eb;--accent-soft:#eff4ff;--on-accent:#ffffff;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --base:#0f141b;--surface:#181f29;--line:#2b333f;
+    --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+    --accent:#4f8dff;--accent-soft:#1a2744;--on-accent:#ffffff;
+    color-scheme:dark;
+  }
+}
+[data-theme="dark"]{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#4f8dff;--accent-soft:#1a2744;--on-accent:#ffffff;
+  color-scheme:dark;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
-a:hover{color:var(--accent-hover)}
-.container{max-width:var(--max);margin:0 auto;padding:0 1.5rem}
-header{border-bottom:1px solid var(--border);padding:1rem 0}
-header .container{display:flex;align-items:center;justify-content:space-between}
-header a{color:var(--fg);font-weight:600}
-nav a{margin-left:1.5rem;color:var(--muted);font-size:.875rem}
-nav a:hover{color:var(--fg)}
-main{padding:3rem 0}
-footer{border-top:1px solid var(--border);padding:2rem 0;color:var(--muted);font-size:.875rem;text-align:center}
-.post-meta{color:var(--muted);font-size:.875rem}
+a:hover{text-decoration:underline}
+.container{max-width:48rem;margin:0 auto;padding:0 1.5rem}
+nav{border-bottom:1px solid var(--line);background:var(--surface)}
+nav .nav-inner{max-width:64rem;margin:0 auto;padding:.875rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--ink)}
+.logo:hover{text-decoration:none}
+.logo svg{width:2rem;height:2rem}
+.logo span{font-size:1.25rem;font-weight:700}
+.nav-links{display:flex;align-items:center;gap:1.5rem}
+.nav-links a.link{color:var(--ink-soft);font-size:.875rem;font-weight:500;transition:color .12s}
+.nav-links a.link:hover{color:var(--ink);text-decoration:none}
+.nav-btn{display:inline-block;padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);font-size:.875rem;font-weight:600;border-radius:.5rem;transition:opacity .15s}
+.nav-btn:hover{opacity:.9;text-decoration:none}
+.content{padding:3rem 0 4rem}
+.content h1{font-size:1.75rem;font-weight:700;letter-spacing:-.015em;margin-bottom:.25rem}
+.content .updated{font-size:.8125rem;color:var(--ink-faint);margin-bottom:2rem}
+.content h2{font-size:1.125rem;font-weight:600;margin:2rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line)}
+.content h2:first-of-type{border-top:none;padding-top:0}
+.content p,.content li{font-size:.875rem;color:var(--ink-soft);margin-bottom:.75rem}
+.content ul{padding-left:1.25rem}
+.content li{margin-bottom:.375rem}
+.content strong{color:var(--ink);font-weight:600}
+.content a{color:var(--accent)}
+.content pre{background:var(--surface);border:1px solid var(--line);padding:1rem;border-radius:.375rem;overflow-x:auto;margin-bottom:1rem}
+.content code{font-family:ui-monospace,monospace;font-size:.875rem}
+.post-list{list-style:none;padding:0}
+.post-list li{padding:1.5rem 0;border-bottom:1px solid var(--line)}
+.post-list li:last-child{border-bottom:none}
+.post-list h2{font-size:1.25rem;font-weight:600;margin:0 0 .25rem;border:none;padding:0}
+.post-list h2 a{color:var(--ink)}
+.post-list h2 a:hover{color:var(--accent)}
+.post-list .meta{font-size:.8125rem;color:var(--ink-faint)}
+.post-list p{color:var(--ink-soft);margin-top:.25rem;font-size:.875rem}
+.post-meta{color:var(--ink-faint);font-size:.8125rem;margin-bottom:1.5rem}
 .post-content{margin-top:1.5rem}
 .post-content h2{margin-top:2rem;margin-bottom:.5rem}
 .post-content p{margin-bottom:1rem}
-.post-content pre{background:var(--code-bg);padding:1rem;border-radius:.25rem;overflow-x:auto;margin-bottom:1rem}
-.post-content code{font-family:ui-monospace,monospace;font-size:.875rem}
-.post-list{list-style:none}
-.post-list li{padding:1.5rem 0;border-bottom:1px solid var(--border)}
-.post-list li:last-child{border-bottom:none}
-.post-list h2{font-size:1.25rem;margin-bottom:.25rem}
-.post-list p{color:var(--muted);margin-top:.25rem}
+footer{border-top:1px solid var(--line);padding:3rem 0 1.5rem}
+.footer-inner{max-width:64rem;margin:0 auto;padding:0 1.5rem}
+.footer-grid{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:2rem}
+.footer-brand .logo{margin-bottom:.75rem}
+.footer-brand p{font-size:.8125rem;color:var(--ink-soft);max-width:18rem;line-height:1.5}
+.footer-col h4{font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:.75rem}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.375rem}
+.footer-col a{font-size:.8125rem;color:var(--ink-soft);transition:color .12s}
+.footer-col a:hover{color:var(--accent);text-decoration:none}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--line)}
+.footer-bottom p{color:var(--ink-faint);font-size:.6875rem}
+.footer-bottom-links{display:flex;gap:1.25rem}
+.footer-bottom-links a{font-size:.6875rem;color:var(--ink-faint)}
+.footer-bottom-links a:hover{color:var(--accent);text-decoration:none}
+@media(max-width:768px){
+  .footer-grid{grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .footer-brand{grid-column:1/-1}
+  .footer-bottom{flex-direction:column;gap:.5rem;text-align:center}
+}
+@media(max-width:480px){.footer-grid{gap:1rem .75rem}}
 </style>
 </head>
 <body>
-<header>
-<div class="container">
-<a href="/">Resnia</a>
+
 <nav>
-<a href="/blog">Blog</a>
-<a href="/changelog">Changelog</a>
-<a href="https://app.{{.Domain}}">Sign in</a>
-</nav>
+<div class="nav-inner">
+  <a href="/" class="logo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1a2e"/><text x="32" y="46" font-family="system-ui" font-size="40" font-weight="700" fill="#e94560" text-anchor="middle">R</text></svg>
+    <span>resnia</span>
+  </a>
+  <div class="nav-links">
+    <a href="/blog" class="link">Blog</a>
+    <a href="/changelog" class="link">Changelog</a>
+    <a href="https://docs.{{.Domain}}" class="link">Docs</a>
+    <a href="https://app.{{.Domain}}/login" class="nav-btn">Entrar</a>
+  </div>
 </div>
-</header>
-<main class="container">
+</nav>
+
+<div class="content">
+<div class="container">
 {{template "content" .}}
-</main>
+</div>
+</div>
+
 <footer>
-<div class="container">&copy; 2026 Resnia. All rights reserved.</div>
+<div class="footer-inner">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1a2e"/><text x="32" y="46" font-family="system-ui" font-size="40" font-weight="700" fill="#e94560" text-anchor="middle">R</text></svg>
+        <span>resnia</span>
+      </a>
+      <p>Shared inbox multicanal para equipos que necesitan responder r&aacute;pido desde cualquier plataforma.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Producto</h4>
+      <ul>
+        <li><a href="https://app.{{.Domain}}/signup">Empezar gratis</a></li>
+        <li><a href="https://app.{{.Domain}}/login">Iniciar sesi&oacute;n</a></li>
+        <li><a href="https://api.{{.Domain}}/v1/health">Estado API</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Recursos</h4>
+      <ul>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+        <li><a href="https://docs.{{.Domain}}">Documentaci&oacute;n</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="/privacy">Privacidad</a></li>
+        <li><a href="/terms">T&eacute;rminos</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Ricard Penin. Todos los derechos reservados.</p>
+    <div class="footer-bottom-links">
+      <a href="mailto:hola@resnia.com">hola@resnia.com</a>
+    </div>
+  </div>
+</div>
 </footer>
+
 </body>
 </html>{{end}}
