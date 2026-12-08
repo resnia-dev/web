@@ -3,18 +3,20 @@ package handler
 import (
 	"html/template"
 	"net/http"
+	"strings"
 )
 
 type Pages struct {
 	landing *template.Template
 	privacy *template.Template
 	terms   *template.Template
+	modules map[string]*template.Template
 	errPage *ErrorPage
 	domain  string
 }
 
-func NewPages(landing, privacy, terms *template.Template, errPage *ErrorPage, domain string) *Pages {
-	return &Pages{landing: landing, privacy: privacy, terms: terms, errPage: errPage, domain: domain}
+func NewPages(landing, privacy, terms *template.Template, modules map[string]*template.Template, errPage *ErrorPage, domain string) *Pages {
+	return &Pages{landing: landing, privacy: privacy, terms: terms, modules: modules, errPage: errPage, domain: domain}
 }
 
 func (p *Pages) Landing(w http.ResponseWriter, r *http.Request) {
@@ -46,5 +48,19 @@ func (p *Pages) Terms(w http.ResponseWriter, r *http.Request) {
 		"Description": "Terminos y condiciones de uso de Resnia.",
 		"Domain":      p.domain,
 		"Path":        "/terms",
+	})
+}
+
+func (p *Pages) Module(w http.ResponseWriter, r *http.Request) {
+	slug := strings.TrimPrefix(r.URL.Path, "/")
+	tmpl, ok := p.modules[slug]
+	if !ok {
+		p.errPage.Serve(w, r, 404)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	tmpl.ExecuteTemplate(w, "demo-"+slug, map[string]interface{}{
+		"Domain": p.domain,
+		"Path":   "/" + slug,
 	})
 }

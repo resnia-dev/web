@@ -338,7 +338,8 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
   border:1px solid var(--line);background:var(--base);
   transition:border-color .15s;
 }
-.feature:hover{border-color:var(--accent)}
+.feature:hover{border-color:var(--accent);text-decoration:none}
+a.feature{color:inherit;text-decoration:none;cursor:pointer}
 .feature-icon{
   width:2.75rem;height:2.75rem;
   margin-bottom:1rem;
@@ -549,62 +550,62 @@ footer{
     <p>Todo lo que necesita una empresa para operar, en un solo sitio.</p>
   </div>
   <div class="features-grid">
-    <div class="feature">
+    <a href="/conversations" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
       </div>
       <h3>Inbox multicanal</h3>
       <p>Email, WhatsApp, Instagram, Telegram y m&aacute;s en una sola bandeja. Sin cambiar de pesta&ntilde;a.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/calendar" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       </div>
       <h3>Calendario</h3>
       <p>Agenda de equipo, citas con clientes y disponibilidad. Sincroniza con Google Calendar.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/timetracking" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
       </div>
       <h3>Fichajes</h3>
       <p>Control horario autom&aacute;tico para tu equipo. Registro de entrada, salida y pausas.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/invoicing" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
       </div>
       <h3>Facturaci&oacute;n</h3>
       <p>Presupuestos, facturas y VeriFACTUra. Cumple la normativa sin salir de Resnia.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/crm" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
       </div>
       <h3>CRM y contactos</h3>
       <p>Ficha de cliente, historial completo, etiquetas y segmentos. Todo el contexto en un clic.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/tickets" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
       </div>
       <h3>Tickets y soporte</h3>
       <p>Sistema de tickets con prioridad, asignaci&oacute;n y SLA. Resuelve r&aacute;pido, mide todo.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/analytics" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
       </div>
       <h3>Analytics y CSAT</h3>
       <p>Volumen, tiempos de respuesta y satisfacci&oacute;n del cliente. M&eacute;tricas que importan.</p>
-    </div>
-    <div class="feature">
+    </a>
+    <a href="/multitenant" class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v3"/><path d="M12 12v.01"/></svg>
       </div>
       <h3>Multitenant</h3>
       <p>Gestiona varios negocios desde un solo panel. Cada workspace aislado con sus datos y equipo.</p>
-    </div>
+    </a>
   </div>
 </div>
 </section>

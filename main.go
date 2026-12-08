@@ -54,10 +54,15 @@ func main() {
 	base := "templates/base.html"
 	errPage := handler.NewErrorPage(pageTmpl(base, "templates/error.html"), cfg.BaseDomain)
 
+	modules := map[string]*template.Template{
+		"conversations": pageTmpl("templates/demo-conversations.html"),
+	}
+
 	pages := handler.NewPages(
 		pageTmpl("templates/landing.html"),
 		pageTmpl(base, "templates/privacy.html"),
 		pageTmpl(base, "templates/terms.html"),
+		modules,
 		errPage,
 		cfg.BaseDomain,
 	)
@@ -110,6 +115,7 @@ func main() {
 	mux.HandleFunc("/", pages.Landing)
 	mux.HandleFunc("/privacy", pages.Privacy)
 	mux.HandleFunc("/terms", pages.Terms)
+	mux.HandleFunc("/conversations", pages.Module)
 
 	mux.HandleFunc("/blog", blog.Index)
 	mux.HandleFunc("/blog/", blog.Post)
