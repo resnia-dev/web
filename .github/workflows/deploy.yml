@@ -1,0 +1,49 @@
+name: Build & Deploy Web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache-dependency-path: go.sum
+
+      - name: Install garble
+        run: go install mvdan.cc/garble@latest
+
+      - name: Build obfuscated binary
+        env:
+          GOOS: linux
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: garble -literals -tiny build -o web .
+
+      - name: Deploy binary
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: resnia
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: web
+          target: /tmp/
+
+      - name: Restart and verify
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: resnia
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            sudo mv /tmp/web /opt/resnia-web/web
+            sudo chmod 755 /opt/resnia-web/web
+            sudo systemctl restart resnia-web
+            sleep 2
+            curl -sf http://localhost:3002/health || exit 1
