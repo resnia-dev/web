@@ -52,17 +52,20 @@ func main() {
 	}
 
 	base := "templates/base.html"
+	errPage := handler.NewErrorPage(pageTmpl(base, "templates/error.html"), cfg.BaseDomain)
+
 	pages := handler.NewPages(
 		pageTmpl("templates/landing.html"),
 		pageTmpl(base, "templates/privacy.html"),
 		pageTmpl(base, "templates/terms.html"),
-		pageTmpl(base, "templates/404.html"),
+		errPage,
 		cfg.BaseDomain,
 	)
 	blog := handler.NewBlog(
 		pageTmpl(base, "templates/blog-index.html"),
 		pageTmpl(base, "templates/blog-post.html"),
 		blogPosts,
+		errPage,
 		cfg.BaseDomain,
 	)
 	changelog := handler.NewChangelog(
@@ -93,6 +96,7 @@ func main() {
 		pageTmpl(base, "templates/forum-index.html"),
 		pageTmpl(base, "templates/forum-thread.html"),
 		threadStore,
+		errPage,
 		cfg.BaseDomain,
 	)
 

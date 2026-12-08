@@ -1,8 +1,8 @@
 {{define "content"}}
 <div style="text-align:center;padding:4rem 0">
-  <h1 style="font-size:4rem;font-weight:800;color:var(--accent);margin:0;line-height:1">404</h1>
-  <p style="font-size:1.25rem;color:var(--ink);margin:.75rem 0 .25rem;font-weight:600">Pagina no encontrada</p>
-  <p style="font-size:.875rem;color:var(--ink-soft);margin-bottom:2rem">La pagina que buscas no existe o ha sido movida.</p>
+  <h1 style="font-size:4rem;font-weight:800;color:var(--accent);margin:0;line-height:1">{{.Code}}</h1>
+  <p style="font-size:1.25rem;color:var(--ink);margin:.75rem 0 .25rem;font-weight:600">{{.Message}}</p>
+  <p style="font-size:.875rem;color:var(--ink-soft);margin-bottom:2rem">{{.Detail}}</p>
   <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
     <a href="/" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border-radius:.375rem;font-size:.875rem;font-weight:600;text-decoration:none">Ir al inicio</a>
     <a href="/blog" style="padding:.5rem 1.25rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.375rem;font-size:.875rem;font-weight:600;text-decoration:none">Leer el blog</a>

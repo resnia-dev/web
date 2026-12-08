@@ -9,14 +9,15 @@ import (
 )
 
 type Blog struct {
-	index  *template.Template
-	post   *template.Template
-	posts  []content.Post
-	domain string
+	index   *template.Template
+	post    *template.Template
+	posts   []content.Post
+	errPage *ErrorPage
+	domain  string
 }
 
-func NewBlog(index, post *template.Template, posts []content.Post, domain string) *Blog {
-	return &Blog{index: index, post: post, posts: posts, domain: domain}
+func NewBlog(index, post *template.Template, posts []content.Post, errPage *ErrorPage, domain string) *Blog {
+	return &Blog{index: index, post: post, posts: posts, errPage: errPage, domain: domain}
 }
 
 func (b *Blog) Index(w http.ResponseWriter, r *http.Request) {
@@ -37,7 +38,7 @@ func (b *Blog) Post(w http.ResponseWriter, r *http.Request) {
 	}
 	p := content.BySlug(content.Published(b.posts), slug)
 	if p == nil {
-		http.NotFound(w, r)
+		b.errPage.Serve(w, r, 404)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

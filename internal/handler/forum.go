@@ -13,19 +13,20 @@ import (
 )
 
 type Forum struct {
-	index  *template.Template
-	thread *template.Template
-	store  *repository.ThreadStore
-	domain string
+	index   *template.Template
+	thread  *template.Template
+	store   *repository.ThreadStore
+	errPage *ErrorPage
+	domain  string
 }
 
-func NewForum(index, thread *template.Template, store *repository.ThreadStore, domain string) *Forum {
-	return &Forum{index: index, thread: thread, store: store, domain: domain}
+func NewForum(index, thread *template.Template, store *repository.ThreadStore, errPage *ErrorPage, domain string) *Forum {
+	return &Forum{index: index, thread: thread, store: store, errPage: errPage, domain: domain}
 }
 
 func (h *Forum) Index(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/forum" && r.URL.Path != "/forum/" {
-		http.NotFound(w, r)
+		h.errPage.Serve(w, r, 404)
 		return
 	}
 
@@ -87,7 +88,7 @@ func (h *Forum) Thread(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if thread == nil {
-		http.NotFound(w, r)
+		h.errPage.Serve(w, r, 404)
 		return
 	}
 
