@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -76,6 +77,17 @@ func main() {
 	}
 	comments := handler.NewComments(commentStore)
 
+	threadStore, err := repository.NewThreadStore(filepath.Join(cfg.DataDir, "forum"))
+	if err != nil {
+		log.Fatalf("thread store: %v", err)
+	}
+	forum := handler.NewForum(
+		pageTmpl(base, "templates/forum-index.html"),
+		pageTmpl(base, "templates/forum-thread.html"),
+		threadStore,
+		cfg.BaseDomain,
+	)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -91,6 +103,32 @@ func main() {
 	mux.HandleFunc("/blog/", blog.Post)
 
 	mux.HandleFunc("/changelog", changelog.Index)
+
+	mux.HandleFunc("/forum", forum.Index)
+	mux.HandleFunc("/forum/", forum.Thread)
+
+	mux.HandleFunc("/api/forum/threads", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			forum.CreateThread(w, r)
+			return
+		}
+		http.Error(w, "method not allowed", 405)
+	})
+	mux.HandleFunc("/api/forum/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", 405)
+			return
+		}
+		path := r.URL.Path
+		switch {
+		case strings.HasSuffix(path, "/replies"):
+			forum.CreateReply(w, r)
+		case strings.HasSuffix(path, "/vote"):
+			forum.VoteThread(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 
 	mux.HandleFunc("/api/comments", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {

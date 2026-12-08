@@ -1,0 +1,88 @@
+{{define "content"}}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem">
+  <h1 style="margin:0;border:none">Forum</h1>
+  <button id="new-thread-btn" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">New thread</button>
+</div>
+
+<div id="new-thread-form" style="display:none;margin-bottom:2rem;padding:1.5rem;background:var(--surface);border:1px solid var(--line);border-radius:.5rem">
+  <form style="display:flex;flex-direction:column;gap:.75rem">
+    <input type="text" name="title" placeholder="Thread title" required maxlength="200" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;font-weight:600">
+    <div style="display:flex;gap:.75rem">
+      <input type="text" name="author" placeholder="Your name" required style="flex:1;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
+    </div>
+    <div style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <textarea name="body" placeholder="What's on your mind?" required rows="5" maxlength="10000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Submit</button>
+      <button type="button" id="cancel-thread" style="padding:.5rem 1.25rem;background:transparent;color:var(--ink-soft);border:1px solid var(--line);border-radius:.375rem;font-size:.875rem;cursor:pointer">Cancel</button>
+      <span id="thread-status" style="font-size:.8125rem;color:var(--ink-faint)"></span>
+    </div>
+  </form>
+</div>
+
+{{if .Threads}}
+<div style="display:flex;flex-direction:column;gap:0">
+  {{range .Threads}}
+  <a href="/forum/{{.Slug}}" style="display:flex;align-items:flex-start;gap:1rem;padding:1.25rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;transition:background .1s">
+    <div style="display:flex;flex-direction:column;align-items:center;min-width:3rem;padding:.375rem;background:var(--surface);border:1px solid var(--line);border-radius:.375rem">
+      <span style="font-size:.75rem;color:var(--accent);font-weight:700">&#9650;</span>
+      <span style="font-size:.875rem;font-weight:700;color:var(--ink)">{{.Upvotes}}</span>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:.5rem">
+        {{if .Pinned}}<span style="font-size:.6875rem;background:var(--accent-soft);color:var(--accent);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">PINNED</span>{{end}}
+        {{if .Locked}}<span style="font-size:.6875rem;background:var(--line);color:var(--ink-faint);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">LOCKED</span>{{end}}
+        <h2 style="font-size:1rem;font-weight:600;margin:0;border:none;padding:0;color:var(--ink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{.Title}}</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;margin-top:.25rem;font-size:.8125rem;color:var(--ink-faint)">
+        <span>{{.Author}}</span>
+        <span>{{.CreatedAt.Format "2 Jan 2006"}}</span>
+        <span>{{.ReplyCount}} {{if eq .ReplyCount 1}}reply{{else}}replies{{end}}</span>
+      </div>
+    </div>
+  </a>
+  {{end}}
+</div>
+{{else}}
+<p style="color:var(--ink-faint);text-align:center;padding:3rem 0;font-size:.875rem">No threads yet. Start the first discussion!</p>
+{{end}}
+
+<script>
+(function(){
+  var btn=document.getElementById('new-thread-btn');
+  var formWrap=document.getElementById('new-thread-form');
+  var cancel=document.getElementById('cancel-thread');
+  var form=formWrap.querySelector('form');
+  var status=document.getElementById('thread-status');
+
+  btn.addEventListener('click',function(){formWrap.style.display='block';btn.style.display='none'});
+  cancel.addEventListener('click',function(){formWrap.style.display='none';btn.style.display='inline-block'});
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var submit=form.querySelector('button[type=submit]');
+    submit.disabled=true;
+    status.textContent='Submitting...';
+
+    fetch('/api/forum/threads',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        title:form.title.value,
+        author:form.author.value,
+        body:form.body.value,
+        website:form.website.value
+      })
+    })
+    .then(function(r){return r.json().then(function(j){return{ok:r.ok,data:j}})})
+    .then(function(res){
+      submit.disabled=false;
+      if(res.data.error){status.textContent=res.data.error;return}
+      status.textContent='Thread submitted! It will appear after moderation.';
+      form.title.value='';form.body.value='';
+    })
+    .catch(function(){submit.disabled=false;status.textContent='Failed to submit thread.'});
+  });
+})();
+</script>
+{{end}}

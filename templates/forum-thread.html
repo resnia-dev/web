@@ -1,0 +1,116 @@
+{{define "content"}}
+<p style="margin-bottom:1.5rem"><a href="/forum">&larr; Back to forum</a></p>
+
+<article style="margin-bottom:2rem">
+  <div style="display:flex;align-items:flex-start;gap:1rem">
+    <div id="thread-vote" style="display:flex;flex-direction:column;align-items:center;min-width:3rem;padding:.375rem;background:var(--surface);border:1px solid var(--line);border-radius:.375rem;user-select:none">
+      <button class="vote-up" data-slug="{{.Thread.Slug}}" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:.875rem;padding:0;line-height:1">&#9650;</button>
+      <span class="vote-count" style="font-size:1rem;font-weight:700;color:var(--ink);padding:.125rem 0">{{.Thread.Upvotes}}</span>
+      <button class="vote-down" data-slug="{{.Thread.Slug}}" style="background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:.875rem;padding:0;line-height:1">&#9660;</button>
+    </div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+        {{if .Thread.Pinned}}<span style="font-size:.6875rem;background:var(--accent-soft);color:var(--accent);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">PINNED</span>{{end}}
+        {{if .Thread.Locked}}<span style="font-size:.6875rem;background:var(--line);color:var(--ink-faint);padding:.125rem .5rem;border-radius:.25rem;font-weight:600">LOCKED</span>{{end}}
+        <h1 style="font-size:1.5rem;margin:0">{{.Thread.Title}}</h1>
+      </div>
+      <div style="font-size:.8125rem;color:var(--ink-faint);margin-top:.375rem">
+        <strong style="color:var(--ink-soft)">{{.Thread.Author}}</strong> &middot; {{.Thread.CreatedAt.Format "2 January 2006 15:04"}}
+      </div>
+      <div style="margin-top:1rem;font-size:.9375rem;color:var(--ink-soft);line-height:1.7;white-space:pre-wrap">{{.Thread.Body}}</div>
+    </div>
+  </div>
+</article>
+
+<section style="border-top:1px solid var(--line);padding-top:2rem">
+  <h2 style="font-size:1.125rem;font-weight:700;margin-bottom:1.5rem;border:none;padding:0">
+    {{len .Replies}} {{if eq (len .Replies) 1}}Reply{{else}}Replies{{end}}
+  </h2>
+
+  {{if .Replies}}
+  <div style="display:flex;flex-direction:column;gap:0">
+    {{range .Replies}}
+    <div style="display:flex;align-items:flex-start;gap:.75rem;padding:1rem 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;flex-direction:column;align-items:center;min-width:2.5rem;padding:.25rem;background:var(--surface);border:1px solid var(--line);border-radius:.25rem;user-select:none">
+        <span style="font-size:.6875rem;color:var(--accent);font-weight:700">&#9650;</span>
+        <span style="font-size:.8125rem;font-weight:700;color:var(--ink)">{{.Upvotes}}</span>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.8125rem;color:var(--ink-faint);margin-bottom:.375rem">
+          <strong style="color:var(--ink-soft)">{{.Author}}</strong> &middot; {{.CreatedAt.Format "2 Jan 2006 15:04"}}
+        </div>
+        <p style="font-size:.875rem;color:var(--ink-soft);line-height:1.6;margin:0;white-space:pre-wrap">{{.Body}}</p>
+      </div>
+    </div>
+    {{end}}
+  </div>
+  {{else}}
+  <p style="color:var(--ink-faint);font-size:.875rem">No replies yet.</p>
+  {{end}}
+
+  {{if not .Thread.Locked}}
+  <div style="margin-top:2rem">
+    <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">Leave a reply</h3>
+    <form id="reply-form" style="display:flex;flex-direction:column;gap:.75rem;max-width:32rem">
+      <input type="text" name="author" placeholder="Your name" required style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem">
+      <div style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <textarea name="body" placeholder="Write a reply..." required rows="4" maxlength="4000" style="padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;background:var(--base);color:var(--ink);font-size:.875rem;resize:vertical;font-family:inherit"></textarea>
+      <div style="display:flex;align-items:center;gap:1rem">
+        <button type="submit" style="padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer">Post reply</button>
+        <span id="reply-status" style="font-size:.8125rem;color:var(--ink-faint)"></span>
+      </div>
+    </form>
+  </div>
+  {{end}}
+</section>
+
+<script>
+(function(){
+  var slug='{{.Thread.Slug}}';
+
+  document.querySelectorAll('.vote-up,.vote-down').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var dir=btn.classList.contains('vote-up')?'up':'down';
+      fetch('/api/forum/'+encodeURIComponent(slug)+'/vote',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({direction:dir})
+      }).then(function(){
+        var counter=btn.parentElement.querySelector('.vote-count');
+        var n=parseInt(counter.textContent,10)||0;
+        counter.textContent=n+(dir==='up'?1:-1);
+      });
+    });
+  });
+
+  var form=document.getElementById('reply-form');
+  if(form){
+    var status=document.getElementById('reply-status');
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var btn=form.querySelector('button[type=submit]');
+      btn.disabled=true;
+      status.textContent='Sending...';
+
+      fetch('/api/forum/'+encodeURIComponent(slug)+'/replies',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          author:form.author.value,
+          body:form.body.value,
+          website:form.website.value
+        })
+      })
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,data:j}})})
+      .then(function(res){
+        btn.disabled=false;
+        if(res.data.error){status.textContent=res.data.error;return}
+        status.textContent='Reply submitted! It will appear after moderation.';
+        form.body.value='';
+      })
+      .catch(function(){btn.disabled=false;status.textContent='Failed to send reply.'});
+    });
+  }
+})();
+</script>
+{{end}}
