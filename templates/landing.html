@@ -65,13 +65,15 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .container{max-width:64rem;margin:0 auto;padding:0 1.5rem}
 nav{border-bottom:1px solid var(--line);background:var(--surface)}
-nav .container{display:flex;align-items:center;justify-content:space-between;padding-top:.875rem;padding-bottom:.875rem}
+nav .nav-inner{max-width:64rem;margin:0 auto;padding:.875rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--ink)}
 .logo svg{width:2rem;height:2rem}
 .logo span{font-size:1.25rem;font-weight:700}
 .nav-links{display:flex;align-items:center;gap:1.5rem}
 .nav-links a.link{color:var(--ink-soft);font-size:.875rem;font-weight:500;transition:color .12s}
 .nav-links a.link:hover{color:var(--ink);text-decoration:none}
+.nav-btn{display:inline-block;padding:.5rem 1.25rem;background:var(--accent);color:var(--on-accent);font-size:.875rem;font-weight:600;border-radius:.5rem;transition:opacity .15s}
+.nav-btn:hover{opacity:.9;text-decoration:none}
 .btn{
   display:inline-block;
   padding:.5rem 1.25rem;
@@ -327,7 +329,7 @@ footer{
 <body>
 
 <nav>
-<div class="container">
+<div class="nav-inner">
   <a href="/" class="logo">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1a2e"/><text x="32" y="46" font-family="system-ui" font-size="40" font-weight="700" fill="#e94560" text-anchor="middle">R</text></svg>
     <span>resnia</span>
@@ -337,7 +339,7 @@ footer{
     <a href="/changelog" class="link">Changelog</a>
     <a href="/forum" class="link">Foro</a>
     <a href="https://docs.{{.Domain}}" class="link">Docs</a>
-    <a href="https://app.{{.Domain}}/login" class="btn">Entrar</a>
+    <a href="https://app.{{.Domain}}/login" class="nav-btn">Entrar</a>
   </div>
 </div>
 </nav>
