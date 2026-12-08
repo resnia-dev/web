@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/resnia-dev/web/internal/content"
 	"github.com/resnia-dev/web/internal/handler"
 	"github.com/resnia-dev/web/internal/middleware"
+	"github.com/resnia-dev/web/internal/repository"
 )
 
 //go:embed templates/*.html
@@ -68,6 +70,12 @@ func main() {
 	)
 	seo := handler.NewSEO(blogPosts, cfg.BaseDomain)
 
+	commentStore, err := repository.NewCommentStore(filepath.Join(cfg.DataDir, "comments"))
+	if err != nil {
+		log.Fatalf("comment store: %v", err)
+	}
+	comments := handler.NewComments(commentStore)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -83,6 +91,17 @@ func main() {
 	mux.HandleFunc("/blog/", blog.Post)
 
 	mux.HandleFunc("/changelog", changelog.Index)
+
+	mux.HandleFunc("/api/comments", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			comments.List(w, r)
+		case http.MethodPost:
+			comments.Create(w, r)
+		default:
+			http.Error(w, "method not allowed", 405)
+		}
+	})
 
 	mux.HandleFunc("/robots.txt", seo.Robots)
 	mux.HandleFunc("/sitemap.xml", seo.Sitemap)
