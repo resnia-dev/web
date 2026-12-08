@@ -461,8 +461,8 @@ footer{
   <h1>Todos tus canales,<br><em>un solo inbox</em></h1>
   <p>Email, WhatsApp, Telegram, Instagram y m&aacute;s. Un equipo, una bandeja, cero mensajes perdidos.</p>
   <div class="hero-actions">
-    <a href="https://app.{{.Domain}}/signup" class="btn">Empezar gratis</a>
-    <a href="https://docs.{{.Domain}}" class="btn btn-ghost">Ver documentaci&oacute;n</a>
+    <a href="https://app.{{.Domain}}/signup" class="btn" id="hero-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem;vertical-align:-.15em;margin-right:.375rem"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Empezar gratis</span></a>
+    <a href="https://docs.{{.Domain}}" class="btn btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem;vertical-align:-.15em;margin-right:.375rem"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Documentaci&oacute;n</a>
   </div>
   <div class="hero-mockup">
     <div class="mockup-bar"><span class="mockup-dot"></span><span class="mockup-dot"></span><span class="mockup-dot"></span></div>
@@ -756,6 +756,18 @@ function toggleMenu(){
 document.getElementById('nav-overlay').addEventListener('click',function(e){
   if(e.target===this)toggleMenu();
 });
+(function(){
+  if(!/resnia_session=1/.test(document.cookie))return;
+  var appUrl='https://app.{{.Domain}}/conversations';
+  var cta=document.getElementById('hero-cta');
+  if(cta){cta.href=appUrl;cta.querySelector('span').textContent='Acceder';}
+  document.querySelectorAll('a[href*="/signup"]').forEach(function(a){
+    if(a.id==='hero-cta')return;
+    a.href=appUrl;a.textContent='Acceder';
+  });
+  var navBtn=document.querySelector('.nav-btn');
+  if(navBtn)navBtn.textContent='Acceder';
+})();
 (function(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   var sb=document.querySelector('.mockup-sidebar');
