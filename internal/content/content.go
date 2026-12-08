@@ -21,8 +21,8 @@ type Post struct {
 }
 
 // Load reads all .md files from an embed.FS directory, parses frontmatter
-// and converts markdown to HTML. Posts dated in the future are excluded.
-// Results are sorted newest-first.
+// and converts markdown to HTML. Results are sorted newest-first.
+// Future-dated posts are included; use Published() to filter at request time.
 func Load(fsys fs.FS, dir string) ([]Post, error) {
 	entries, err := fs.ReadDir(fsys, dir)
 	if err != nil {
@@ -30,7 +30,6 @@ func Load(fsys fs.FS, dir string) ([]Post, error) {
 	}
 
 	md := goldmark.New()
-	now := time.Now()
 	var posts []Post
 
 	for _, e := range entries {
@@ -45,11 +44,6 @@ func Load(fsys fs.FS, dir string) ([]Post, error) {
 
 		post := parse(data, md)
 		post.Slug = strings.TrimSuffix(e.Name(), ".md")
-
-		if post.Date.After(now) {
-			continue
-		}
-
 		posts = append(posts, post)
 	}
 
@@ -58,6 +52,18 @@ func Load(fsys fs.FS, dir string) ([]Post, error) {
 	})
 
 	return posts, nil
+}
+
+// Published returns only posts whose date is not in the future.
+func Published(posts []Post) []Post {
+	now := time.Now()
+	var out []Post
+	for _, p := range posts {
+		if !p.Date.After(now) {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // parse splits frontmatter from markdown body and renders HTML.

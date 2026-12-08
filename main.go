@@ -56,6 +56,7 @@ func main() {
 		pageTmpl("templates/landing.html"),
 		pageTmpl(base, "templates/privacy.html"),
 		pageTmpl(base, "templates/terms.html"),
+		pageTmpl(base, "templates/404.html"),
 		cfg.BaseDomain,
 	)
 	blog := handler.NewBlog(

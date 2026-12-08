@@ -6,19 +6,30 @@ import (
 )
 
 type Pages struct {
-	landing *template.Template
-	privacy *template.Template
-	terms   *template.Template
-	domain  string
+	landing  *template.Template
+	privacy  *template.Template
+	terms    *template.Template
+	notFound *template.Template
+	domain   string
 }
 
-func NewPages(landing, privacy, terms *template.Template, domain string) *Pages {
-	return &Pages{landing: landing, privacy: privacy, terms: terms, domain: domain}
+func NewPages(landing, privacy, terms, notFound *template.Template, domain string) *Pages {
+	return &Pages{landing: landing, privacy: privacy, terms: terms, notFound: notFound, domain: domain}
+}
+
+func (p *Pages) NotFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(404)
+	p.notFound.ExecuteTemplate(w, "base", map[string]interface{}{
+		"Title":       "404 — Resnia",
+		"Description": "Pagina no encontrada.",
+		"Domain":      p.domain,
+	})
 }
 
 func (p *Pages) Landing(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+		p.NotFound(w, r)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

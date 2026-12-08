@@ -24,7 +24,7 @@ func (b *Blog) Index(w http.ResponseWriter, r *http.Request) {
 	b.index.ExecuteTemplate(w, "base", map[string]interface{}{
 		"Title":       "Blog — Resnia",
 		"Description": "Product updates, engineering and company news.",
-		"Posts":       b.posts,
+		"Posts":       content.Published(b.posts),
 		"Domain":      b.domain,
 	})
 }
@@ -35,7 +35,7 @@ func (b *Blog) Post(w http.ResponseWriter, r *http.Request) {
 		b.Index(w, r)
 		return
 	}
-	p := content.BySlug(b.posts, slug)
+	p := content.BySlug(content.Published(b.posts), slug)
 	if p == nil {
 		http.NotFound(w, r)
 		return

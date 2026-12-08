@@ -31,7 +31,7 @@ func (s *SEO) Sitemap(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "<url><loc>https://%s%s</loc></url>", s.domain, p)
 	}
 
-	for _, post := range s.posts {
+	for _, post := range content.Published(s.posts) {
 		fmt.Fprintf(w, "<url><loc>https://%s/blog/%s</loc><lastmod>%s</lastmod></url>",
 			s.domain, post.Slug, post.Date.Format("2006-01-02"))
 	}

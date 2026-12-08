@@ -30,15 +30,16 @@ func (f *Feed) RSS(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, `<language>es</language>`)
 	fmt.Fprintf(w, `<atom:link href="https://%s/feed.xml" rel="self" type="application/rss+xml"/>`, f.domain)
 
-	if len(f.posts) > 0 {
-		fmt.Fprintf(w, `<lastBuildDate>%s</lastBuildDate>`, f.posts[0].Date.Format(time.RFC1123Z))
+	posts := content.Published(f.posts)
+	if len(posts) > 0 {
+		fmt.Fprintf(w, `<lastBuildDate>%s</lastBuildDate>`, posts[0].Date.Format(time.RFC1123Z))
 	}
 
 	limit := 20
-	if len(f.posts) < limit {
-		limit = len(f.posts)
+	if len(posts) < limit {
+		limit = len(posts)
 	}
-	for _, p := range f.posts[:limit] {
+	for _, p := range posts[:limit] {
 		fmt.Fprint(w, `<item>`)
 		fmt.Fprintf(w, `<title>%s</title>`, html.EscapeString(p.Title))
 		fmt.Fprintf(w, `<link>https://%s/blog/%s</link>`, f.domain, p.Slug)

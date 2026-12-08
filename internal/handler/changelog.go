@@ -22,7 +22,7 @@ func (cl *Changelog) Index(w http.ResponseWriter, r *http.Request) {
 	cl.tmpl.ExecuteTemplate(w, "base", map[string]interface{}{
 		"Title":       "Changelog — Resnia",
 		"Description": "Product updates and release notes.",
-		"Posts":       cl.posts,
+		"Posts":       content.Published(cl.posts),
 		"Domain":      cl.domain,
 	})
 }
