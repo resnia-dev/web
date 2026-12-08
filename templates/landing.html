@@ -136,15 +136,16 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:.875rem 1.5rem;display:flex
   border-radius:.875rem;
   border:1px solid var(--line);
   background:var(--surface);
-  box-shadow:0 20px 60px -12px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.03);
+  box-shadow:0 20px 60px -12px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.03),0 0 80px -20px rgba(52,211,153,.15);
   overflow:hidden;
+  position:relative;
 }
 .mockup-bar{
   display:flex;align-items:center;gap:.375rem;
   padding:.625rem 1rem;
   background:var(--base);border-bottom:1px solid var(--line);
 }
-.mockup-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--line)}
+.mockup-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent)}
 .mockup-body{display:flex;min-height:20rem}
 .mockup-rail{
   width:3.25rem;flex-shrink:0;
@@ -243,7 +244,10 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:.875rem 1.5rem;display:flex
   background:#59F658;color:#023023;
   font-size:.6875rem;font-weight:600;border:none;
 }
-.mockup-conv-ch{display:none;font-size:.5625rem;color:var(--ink-faint);font-weight:500}
+.mockup-conv-ch{display:none;font-size:.5625rem;font-weight:600}
+.mockup-conv-ch.ch-whatsapp{color:#25D366}
+.mockup-conv-ch.ch-email{color:var(--accent)}
+.mockup-conv-ch.ch-instagram{color:#E1306C}
 .channels{padding:0 0 4rem;text-align:center}
 .channels p{font-size:.8125rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:1.25rem}
 .channel-strip{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;align-items:center}
@@ -368,11 +372,18 @@ footer{
   .mockup-main{display:none}
   .mockup-conv-ch{display:inline}
   .mockup-body{min-height:auto}
+  .hero-mockup::after{
+    content:'';position:absolute;bottom:0;left:0;right:0;height:3rem;
+    background:linear-gradient(to bottom,transparent,var(--base));
+    pointer-events:none;z-index:1;border-radius:0 0 .875rem .875rem;
+  }
 }
 @media(max-width:480px){
-  .hero-actions{flex-direction:column;align-items:center}
+  .hero-actions{flex-direction:column;align-items:stretch;padding:0 .5rem}
+  .hero-actions .btn{text-align:center}
   .footer-grid{gap:1rem .75rem}
   .hero-mockup{border-radius:.5rem;margin-top:2.5rem}
+  .hero-mockup::after{border-radius:0 0 .5rem .5rem}
   .mockup-rail{display:none}
 }
 </style>
@@ -417,7 +428,7 @@ footer{
         <div class="mockup-conv active">
           <div class="mockup-conv-avatar" style="background:#25D366">W</div>
           <div class="mockup-conv-body">
-            <div class="mockup-conv-name">Laura Mart&iacute;nez <span class="mockup-conv-ch">&middot; WhatsApp</span></div>
+            <div class="mockup-conv-name">Laura Mart&iacute;nez <span class="mockup-conv-ch ch-whatsapp">&middot; WhatsApp</span></div>
             <div class="mockup-conv-msg">Hola, quer&iacute;a consultar sobre el ped...</div>
           </div>
           <div class="mockup-conv-meta">
@@ -428,7 +439,7 @@ footer{
         <div class="mockup-conv">
           <div class="mockup-conv-avatar" style="background:#34d399">@</div>
           <div class="mockup-conv-body">
-            <div class="mockup-conv-name">Carlos Rivera <span class="mockup-conv-ch">&middot; Email</span></div>
+            <div class="mockup-conv-name">Carlos Rivera <span class="mockup-conv-ch ch-email">&middot; Email</span></div>
             <div class="mockup-conv-msg">Adjunto la factura actualizada...</div>
           </div>
           <div class="mockup-conv-meta"><span class="mockup-conv-time">09:15</span></div>
@@ -436,7 +447,7 @@ footer{
         <div class="mockup-conv">
           <div class="mockup-conv-avatar" style="background:#E1306C">I</div>
           <div class="mockup-conv-body">
-            <div class="mockup-conv-name">Marta G&oacute;mez <span class="mockup-conv-ch">&middot; Instagram</span></div>
+            <div class="mockup-conv-name">Marta G&oacute;mez <span class="mockup-conv-ch ch-instagram">&middot; Instagram</span></div>
             <div class="mockup-conv-msg">Me interesa el plan Enterprise...</div>
           </div>
           <div class="mockup-conv-meta">
