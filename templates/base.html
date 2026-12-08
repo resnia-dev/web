@@ -54,14 +54,30 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:.875rem 1.5rem;display:flex
 .nav-links a.link:hover{color:#fff;text-decoration:none}
 .nav-btn{display:inline-block;padding:.5rem 1.25rem;background:#59F658;color:#023023;font-size:.875rem;font-weight:600;border-radius:.5rem;transition:opacity .15s}
 .nav-btn:hover{opacity:.9;text-decoration:none}
-.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:.25rem}
-.nav-toggle svg{width:1.5rem;height:1.5rem}
+.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:.25rem;position:relative;z-index:101;width:2rem;height:2rem}
+.nav-toggle span{display:block;width:1.25rem;height:2px;background:#fff;border-radius:1px;position:absolute;left:50%;transform:translateX(-50%);transition:transform .3s,opacity .3s}
+.nav-toggle span:nth-child(1){top:.5rem}
+.nav-toggle span:nth-child(2){top:50%;transform:translate(-50%,-50%)}
+.nav-toggle span:nth-child(3){bottom:.5rem}
+.nav-toggle.active span:nth-child(1){top:50%;transform:translate(-50%,-50%) rotate(45deg)}
+.nav-toggle.active span:nth-child(2){opacity:0}
+.nav-toggle.active span:nth-child(3){bottom:auto;top:50%;transform:translate(-50%,-50%) rotate(-45deg)}
+.nav-overlay{display:none;position:fixed;inset:0;background:rgba(15,20,27,.97);z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:1.75rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nav-overlay.open{display:flex}
+.nav-overlay a.link{color:rgba(255,255,255,.8);font-size:1.25rem;font-weight:500;opacity:0;transform:translateY(1rem);animation:none;transition:color .12s}
+.nav-overlay a.link:hover{color:#fff;text-decoration:none}
+.nav-overlay.open a.link{animation:navIn .4s ease forwards}
+.nav-overlay.open a.link:nth-child(1){animation-delay:.05s}
+.nav-overlay.open a.link:nth-child(2){animation-delay:.1s}
+.nav-overlay.open a.link:nth-child(3){animation-delay:.15s}
+.nav-overlay.open a.link:nth-child(4){animation-delay:.2s}
+.nav-overlay .nav-btn{opacity:0;transform:translateY(1rem);font-size:1rem;padding:.75rem 2rem}
+.nav-overlay.open .nav-btn{animation:navIn .4s ease .25s forwards}
+@keyframes navIn{to{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){
   .nav-toggle{display:block}
-  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:#0f141b;flex-direction:column;padding:1rem 1.5rem;gap:.75rem;border-bottom:1px solid rgba(255,255,255,.08);z-index:50}
-  .nav-links.open{display:flex}
+  .nav-links{display:none}
   .nav-inner{position:relative}
-  .nav-btn{text-align:center}
 }
 .content{padding:3rem 0 4rem}
 .content h1{font-size:1.75rem;font-weight:700;letter-spacing:-.015em;margin-bottom:.25rem}
@@ -116,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:3rem 0 1.5rem}
   <a href="/" class="logo">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2508 627"><g fill="#fff" fill-rule="evenodd"><path d="M769 505.1l-73 .4-5-1.3L605.1 388l-3.1-2.8-4-.7H523l-6 1.5L410.8 497l-2.8 1.9-4 .6-4-.7-2.4-1.8-2.4-4-.7-5V172l4.4-18 8.6-13L423 130.9l10-3.2 15-2.1h221l32 4.3 14 3.6 14 5.4 15 7.4 10 6.6 18 15.6L785.5 186l7.7 15 4.9 14 2.2 14 2.1 19v14l-2.3 18-4.6 16-8.3 18-8.2 12.7-18.6 20.3-8.4 7.1-19 12.6-15 7.4-22.2 7.9-2.1 3 79.5 110 1.1 3-1 4zM1769 210.1h-15l-10-3-7-4-10-10.4-6.3-13.7-1.1-9 1.3-8 6-14 12.1-11.5 14-5.6h17l8 2.7 7.7 4.4 6.8 6 5 7 4.6 13 .4 10-1.2 7-4.9 11-5.4 6.5-6 4.7-8 4.5zM448.2 385l5.8-4.5L497.5 334l9.5-5.1H673l15-2.7 19-7.7 12.4-9.1 7.7-9 7.1-12 4.9-14 2.4-16-1.2-16-4.2-15-6-12-9.6-12L709 193.9l-15-7.4-20-4.9-13-1.1H463l-11 2.9-4 4.7-1.5 6.9v185l.4 4zM989 509.1l-23 .4-11-1.1-28-6.3-26-10.9-20.2-13.2-19.1-18-8.7-11.3-9.7-15.7-9.1-22-5.6-26-1.1-15 1.1-16 5.9-26 8.8-21 9.7-15.7 8.7-11.3 13.3-13.5 10.8-8.5 23.2-13.3 20-7.8 17-4.2 15-2.1h26l31 5.9 26.4 10.5 16.3 10 11.3 8.7 15 15.1 11.5 16.2 6.1 11 8.5 22 5.3 30 -.4 23-3.7 5-5.3 2.3H907l-4.7 1.5 1.3 7 5.3 10 6.1 8.4 8.6 8.6 17.4 11.2 20 6.1 17 1.1 22-4.3 15-7 14-11.4 3-1.1h65l4 .8 4 2.8 1.4 3.9-.4 4-8.5 15-14 18-15.5 14.1-18 11.6-20 9.4-20 6zM1272 507.1l-14 .3-29-3.1-21-5.2-15-5.4-20-10.6-13-9.8-15-14.9-4.4-7.4.6-4 3.8-3.9 51-23.5 7 1.4 11 11.3 12 8 12 4.8 16 3.3h18l19-3.9 13.2-7.5 5.4-7 1.9-7-1.8-8-3.7-5.3-7-4.4-22-6.4-66-12.5-16-5.3-13-6-17.3-13.1-7.4-10-6.4-14-2.4-13 .1-16 2-10 7.4-18.4 10.5-14.6 12.5-11.1 18-11 21-8 29-5.3h27l11 1.2 24 5.2 18 6.4 16 8.2 20 15.2 13.3 15.3 2.1 5-1.2 5-4.2 3.2-50 21-5-1.7-8-8.8-14-9.7-11-4.4-15-3-17 0-15 3.2-12 6.1-6 7.1-1.5 7 1.3 8 4.2 5.3 7 4.1 17 4.9 71 13.3 16 5.3 12 6 10 6.8 11 11.1 7.2 12.2 4.2 12 2 11 .1 13-2.4 15-6.4 16-12.7 17.4-16 12.7-22 11-27 7.2zM1676 503.1l-48 .3-7.4-2.4-4-4-2.1-8V361l-3.4-18-8.9-18-11.2-12.3-14-8.8-11-4-9-1.4h-14l-7 1.3-7.3 2.1-12.7 6.3-8.5 6.7-7.9 9-8.1 15-5 22v128l-2.7 9-4.8 3.7-8 1.8h-45l-9-4.4-2.8-5-.7-5V357l2.2-18 7.2-25 9.4-19 10.4-15 13.3-14.5 12-9.6 12-7.6 27-11.5 15-3.9 16-2.3h24l22 3.4 24 7.9 16 8.1 12 8 18.5 17.1 12.5 16.8 9.1 17.2 8.3 26 3 20v136l-3.4 8zM1981 505.1l-27 .3-29-5.9-25-10.8-23-16.4-12.5-12.3-8.6-11-14.2-25-8.8-26-3.3-22 1.1-24 6.2-26 12.4-27 13.7-19.4 16.8-16.6 13.2-9.5 12-6.8 24-9.8 17-4.2 15-2.1h20l10 1.2 27 6.1 25 11.1 25 17.8 18 20.1 12.6 21.2 8.5 22 5.3 25 1.1 21v43l-1 10 .7 56-0.9 10-2 4-3.3 2.6-6 1.8h-48l-5.1-2.1-3.5-4-1.7-5-.4-10-1.3-1.9-26 16-18 6zM1787 503.1l-51 .2-7.3-3.3-4-7-0.2-245 .9-4 2.8-4 8.8-4.3h48l8 3.9 4.3 7.4.2 244-3.2 8zM1043.1 343h1.5l-3.9-10-7.4-11-10.3-10.3-20-11.8-13-4-10-1.4h-14l-8 1.3-9 2.4-15 6.6-11.4 8.1-12 13-5.8 10-2.8 9 1.4 2h3.6zM1982.5 438l11.5-2.9 13-6 12-8.6 10-11.3 7.2-12.2 3.9-12 2.1-15-0.9-12-4.2-15-6-12-8.6-11-10.3-8-12.2-7.2-11-3.9-11-2.3h-16l-13 3.1-14 6.1-12.4 9.1-8.7 10-8.1 14-4.2 13-2.1 14 1.2 12 3.8 14 4.4 9 5.8 9 12.3 12.1 16 9.1 9 3.2 11 2.1z"/></g><circle cx="522" cy="255.2" r="19.5" fill="#59F658"/><circle cx="592.1" cy="255.2" r="19.5" fill="#59F658"/><circle cx="662.8" cy="255.3" r="19.5" fill="#59F658"/></svg>
   </a>
-  <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+  <button class="nav-toggle" aria-label="Menu" onclick="toggleMenu()"><span></span><span></span><span></span></button>
   <div class="nav-links">
     <a href="/blog" class="link">Blog</a>
     <a href="/changelog" class="link">Changelog</a>
@@ -176,6 +192,25 @@ footer{border-top:1px solid var(--line);padding:3rem 0 1.5rem}
   </div>
 </div>
 </footer>
+
+<div class="nav-overlay" id="nav-overlay">
+  <a href="/blog" class="link">Blog</a>
+  <a href="/changelog" class="link">Changelog</a>
+  <a href="/forum" class="link">Foro</a>
+  <a href="https://docs.{{.Domain}}" class="link">Docs</a>
+  <a href="https://app.{{.Domain}}/login" class="nav-btn">Entrar</a>
+</div>
+<script>
+function toggleMenu(){
+  var o=document.getElementById('nav-overlay'),b=document.querySelector('.nav-toggle');
+  var open=o.classList.toggle('open');
+  b.classList.toggle('active',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+document.getElementById('nav-overlay').addEventListener('click',function(e){
+  if(e.target===this)toggleMenu();
+});
+</script>
 
 </body>
 </html>{{end}}
