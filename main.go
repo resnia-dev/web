@@ -70,12 +70,19 @@ func main() {
 		cfg.BaseDomain,
 	)
 	seo := handler.NewSEO(blogPosts, cfg.BaseDomain)
+	feed := handler.NewFeed(blogPosts, cfg.BaseDomain)
 
 	commentStore, err := repository.NewCommentStore(filepath.Join(cfg.DataDir, "comments"))
 	if err != nil {
 		log.Fatalf("comment store: %v", err)
 	}
 	comments := handler.NewComments(commentStore)
+
+	subscriberStore, err := repository.NewSubscriberStore(filepath.Join(cfg.DataDir, "newsletter"))
+	if err != nil {
+		log.Fatalf("subscriber store: %v", err)
+	}
+	subscribe := handler.NewSubscribe(subscriberStore)
 
 	threadStore, err := repository.NewThreadStore(filepath.Join(cfg.DataDir, "forum"))
 	if err != nil {
@@ -141,6 +148,18 @@ func main() {
 		}
 	})
 
+	mux.HandleFunc("/api/subscribe", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodPost:
+			subscribe.Create(w, r)
+		case http.MethodDelete:
+			subscribe.Unsubscribe(w, r)
+		default:
+			http.Error(w, "method not allowed", 405)
+		}
+	})
+
+	mux.HandleFunc("/feed.xml", feed.RSS)
 	mux.HandleFunc("/robots.txt", seo.Robots)
 	mux.HandleFunc("/sitemap.xml", seo.Sitemap)
 
