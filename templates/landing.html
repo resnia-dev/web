@@ -114,7 +114,36 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 .btn:hover{opacity:.9;text-decoration:none}
 .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
 .btn-ghost:hover{color:var(--ink);border-color:var(--ink-soft)}
-.hero{padding:4.5rem 0 3rem;text-align:center}
+.hero{padding:4.5rem 0 3rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{
+  content:'';position:absolute;inset:-50%;
+  background:
+    radial-gradient(ellipse at 20% 50%,rgba(5,150,105,.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.06) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 80%,rgba(52,211,153,.05) 0%,transparent 50%);
+  animation:drift 20s ease-in-out infinite;z-index:0;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .hero::before{
+    background:
+      radial-gradient(ellipse at 20% 50%,rgba(52,211,153,.1) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.07) 0%,transparent 50%),
+      radial-gradient(ellipse at 50% 80%,rgba(5,150,105,.06) 0%,transparent 50%);
+  }
+}
+[data-theme="dark"] .hero::before{
+  background:
+    radial-gradient(ellipse at 20% 50%,rgba(52,211,153,.1) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.07) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 80%,rgba(5,150,105,.06) 0%,transparent 50%);
+}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1);opacity:.5}
+  33%{transform:translate(5%,-3%) scale(1.05);opacity:1}
+  66%{transform:translate(-3%,5%) scale(.95);opacity:.6}
+}
+@media(prefers-reduced-motion:reduce){.hero::before{animation:none;opacity:.7}}
+.hero>*{position:relative;z-index:1}
 .hero h1{
   font-size:clamp(2.25rem,5vw,3.25rem);
   font-weight:800;
@@ -254,6 +283,7 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 .mockup-conv-ch.ch-whatsapp{color:#25D366}
 .mockup-conv-ch.ch-email{color:var(--accent)}
 .mockup-conv-ch.ch-instagram{color:#E1306C}
+.mockup-conv-ch.ch-telegram{color:#26A5E4}
 .mockup-channels{
   margin-top:auto;padding:.5rem .75rem;
   border-top:1px solid var(--line);
@@ -511,37 +541,51 @@ footer{
 <section class="features">
 <div class="container">
   <div class="features-header">
-    <h2>Todo lo que necesita tu equipo</h2>
-    <p>Herramientas dise&ntilde;adas para resolver r&aacute;pido y colaborar mejor.</p>
+    <h2>Una plataforma, cero excusas</h2>
+    <p>Todo lo que necesita una empresa para operar, en un solo sitio.</p>
   </div>
   <div class="features-grid">
     <div class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
       </div>
-      <h3>Inbox unificado</h3>
-      <p>Cada mensaje de cada canal llega a la misma bandeja. Sin cambiar de pesta&ntilde;a, sin perder contexto.</p>
+      <h3>Inbox multicanal</h3>
+      <p>Email, WhatsApp, Instagram, Telegram y m&aacute;s en una sola bandeja. Sin cambiar de pesta&ntilde;a.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </div>
+      <h3>Calendario</h3>
+      <p>Agenda de equipo, citas con clientes y disponibilidad. Sincroniza con Google Calendar.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <h3>Fichajes</h3>
+      <p>Control horario autom&aacute;tico para tu equipo. Registro de entrada, salida y pausas.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+      </div>
+      <h3>Facturaci&oacute;n</h3>
+      <p>Presupuestos, facturas y VeriFACTUra. Cumple la normativa sin salir de Resnia.</p>
     </div>
     <div class="feature">
       <div class="feature-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
       </div>
-      <h3>Colaboraci&oacute;n en equipo</h3>
-      <p>Asigna conversaciones, a&ntilde;ade notas internas, etiqueta y prioriza. Cada agente sabe qu&eacute; hacer.</p>
+      <h3>CRM y contactos</h3>
+      <p>Ficha de cliente, historial completo, etiquetas y segmentos. Todo el contexto en un clic.</p>
     </div>
     <div class="feature">
       <div class="feature-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
       </div>
-      <h3>Automatizaci&oacute;n</h3>
-      <p>Reglas que asignan, etiquetan y cambian prioridad autom&aacute;ticamente seg&uacute;n condiciones.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      </div>
-      <h3>B&uacute;squeda global</h3>
-      <p>Busca en todos los mensajes de todas las conversaciones. Cmd-K para acceso instant&aacute;neo.</p>
+      <h3>Tickets y soporte</h3>
+      <p>Sistema de tickets con prioridad, asignaci&oacute;n y SLA. Resuelve r&aacute;pido, mide todo.</p>
     </div>
     <div class="feature">
       <div class="feature-icon">
@@ -552,10 +596,10 @@ footer{
     </div>
     <div class="feature">
       <div class="feature-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v3"/><path d="M12 12v.01"/></svg>
       </div>
-      <h3>Integraciones</h3>
-      <p>API REST y WebSocket en tiempo real. Conecta Resnia con tus herramientas favoritas.</p>
+      <h3>Multitenant</h3>
+      <p>Gestiona varios negocios desde un solo panel. Cada workspace aislado con sus datos y equipo.</p>
     </div>
   </div>
 </div>
@@ -714,66 +758,95 @@ document.getElementById('nav-overlay').addEventListener('click',function(e){
 });
 (function(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  var convs=document.querySelectorAll('.mockup-sidebar .mockup-conv');
-  if(!convs.length)return;
+  var sb=document.querySelector('.mockup-sidebar');
+  if(!sb)return;
+  var hdr=sb.querySelector('.mockup-sidebar-header span');
+  var strip=sb.querySelector('.mockup-channels');
+  var initEls=sb.querySelectorAll('.mockup-conv');
+  if(!initEls.length)return;
+  var svgs={
+    whatsapp:initEls[0].querySelector('.mockup-conv-avatar svg').cloneNode(true),
+    email:initEls[1].querySelector('.mockup-conv-avatar svg').cloneNode(true),
+    instagram:initEls[2].querySelector('.mockup-conv-avatar svg').cloneNode(true)
+  };
+  var tgSvg=sb.querySelectorAll('.mockup-channels svg')[2].cloneNode(true);
+  tgSvg.querySelector('path').setAttribute('fill','#fff');
+  svgs.telegram=tgSvg;
+  var colors={whatsapp:'#25D366',email:'#EA4335',instagram:'#E1306C',telegram:'#26A5E4'};
+  var labels={whatsapp:'WhatsApp',email:'Email',instagram:'Instagram',telegram:'Telegram'};
+  var cls={whatsapp:'ch-whatsapp',email:'ch-email',instagram:'ch-instagram',telegram:'ch-telegram'};
   var pool=[
-    [{m:'Hola, quería consultar sobre el ped...',t:'10:42',b:'2'},
-     {m:'Necesito cambiar la dirección de envío...',t:'11:05',b:'1'},
-     {m:'Gracias! Confirmáis que ya salió?',t:'12:30',b:''},
-     {m:'Quería saber si tenéis stock del...',t:'09:17',b:'3'},
-     {m:'Os mando la captura del error que me da...',t:'14:22',b:'1'},
-     {m:'Me podéis pasar la factura del mes?',t:'08:51',b:''},
-     {m:'Perfecto, he recibido el paquete!',t:'16:40',b:''},
-     {m:'Se puede hacer envío a Canarias?',t:'10:03',b:'1'},
-     {m:'El código de descuento no me funciona...',t:'13:15',b:'2'},
-     {m:'Tenéis tallas grandes en el modelo...',t:'11:48',b:''}],
-    [{m:'Adjunto la factura actualizada...',t:'09:15',b:''},
-     {m:'Re: Presupuesto Q1 — revisado y aprobado',t:'08:30',b:'1'},
-     {m:'Confirmación de reunión mañana 10h',t:'14:00',b:''},
-     {m:'Os envío el contrato firmado en PDF',t:'10:45',b:'1'},
-     {m:'FYI: cambio en las condiciones de pago',t:'16:20',b:''},
-     {m:'Solicitud de devolución ref. #4821',t:'09:50',b:'2'},
-     {m:'Pregunta sobre la integración API...',t:'11:30',b:'1'},
-     {m:'Newsletter de diciembre — borrador',t:'15:10',b:''},
-     {m:'Re: Incidencia servidor — resuelto',t:'07:45',b:''},
-     {m:'Propuesta de colaboración adjunta',t:'13:22',b:'1'}],
-    [{m:'Me interesa el plan Enterprise...',t:'Ayer',b:'1'},
-     {m:'Hola! Vi vuestro post y quiero info...',t:'12:05',b:'2'},
-     {m:'Podéis enviarme el catálogo?',t:'Ayer',b:''},
-     {m:'Hola, os escribo desde mi tienda...',t:'10:30',b:'1'},
-     {m:'Me encanta el diseño! Hacéis custom?',t:'15:44',b:''},
-     {m:'Quería preguntar por precios mayorista',t:'Ayer',b:'2'},
-     {m:'Acabo de hacer el pedido por la web!',t:'11:20',b:''},
-     {m:'Os he mencionado en mi último reel...',t:'14:15',b:'1'},
-     {m:'Tenéis cuenta de TikTok también?',t:'Ayer',b:''},
-     {m:'Hola! Soy influencer y me interesaría...',t:'09:33',b:'3'}]
+    {n:'Laura Martínez',ch:'whatsapp',m:'Hola, quería consultar sobre el ped...',t:'10:42',b:'2'},
+    {n:'Carlos Rivera',ch:'email',m:'Adjunto la factura actualizada...',t:'09:15',b:''},
+    {n:'Marta Gómez',ch:'instagram',m:'Me interesa el plan Enterprise...',t:'Ayer',b:'1'},
+    {n:'Daniel Sánchez',ch:'telegram',m:'Acabo de probar la demo y...',t:'11:30',b:'1'},
+    {n:'Ana López',ch:'whatsapp',m:'Necesito cambiar la dirección de envío...',t:'12:05',b:'3'},
+    {n:'Diego Torres',ch:'email',m:'Re: Presupuesto Q1 — revisado',t:'08:30',b:''},
+    {n:'Sofía Ruiz',ch:'instagram',m:'Vi vuestro post y quiero info...',t:'14:22',b:'2'},
+    {n:'Miguel Fernández',ch:'email',m:'Confirmación de reunión mañana 10h',t:'15:10',b:'1'},
+    {n:'Carmen Vega',ch:'whatsapp',m:'El código de descuento no funciona...',t:'09:50',b:'1'},
+    {n:'Javier Moreno',ch:'telegram',m:'Pregunta sobre la integración API...',t:'16:40',b:''},
+    {n:'Isabel Navarro',ch:'email',m:'Solicitud de devolución ref. #4821',t:'13:15',b:'2'},
+    {n:'Raúl García',ch:'whatsapp',m:'Se puede hacer envío a Canarias?',t:'10:03',b:''},
+    {n:'Elena Castro',ch:'instagram',m:'Me encanta el diseño! Hacéis custom?',t:'Ayer',b:'1'},
+    {n:'Andrés Molina',ch:'email',m:'Os envío el contrato firmado en PDF',t:'11:48',b:''},
+    {n:'Paula Herrera',ch:'telegram',m:'Ya he configurado el webhook',t:'07:45',b:''}
   ];
-  var idx=[0,0,0];
-  var delays=[7000,9000,11000];
-  function rotate(i){
-    var conv=convs[i];if(!conv)return;
-    var msg=conv.querySelector('.mockup-conv-msg');
-    var time=conv.querySelector('.mockup-conv-time');
-    var badge=conv.querySelector('.mockup-badge');
-    idx[i]=(idx[i]+1)%pool[i].length;
-    var d=pool[i][idx[i]];
-    msg.style.transition='opacity .3s';
-    msg.style.opacity='0';
-    if(time)time.style.opacity='0';
-    setTimeout(function(){
-      msg.textContent=d.m;
-      if(time)time.textContent=d.t;
-      if(badge){
-        if(d.b){badge.textContent=d.b;badge.style.display='';}
-        else badge.style.display='none';
-      }
-      msg.style.opacity='1';
-      if(time)time.style.opacity='1';
-    },300);
+  var showing=[0,1,2],queue=[];
+  for(var i=3;i<pool.length;i++)queue.push(i);
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}}
+  shuffle(queue);
+  function mkConv(p,isFirst){
+    var d=document.createElement('div');
+    d.className='mockup-conv'+(isFirst?' active':'');
+    d.style.transition='opacity .4s,transform .4s';
+    var av=document.createElement('div');
+    av.className='mockup-conv-avatar';
+    av.style.background=colors[p.ch];
+    av.appendChild(svgs[p.ch].cloneNode(true));
+    var body=document.createElement('div');
+    body.className='mockup-conv-body';
+    body.innerHTML='<div class="mockup-conv-name">'+p.n+' <span class="mockup-conv-ch '+cls[p.ch]+'">'+'· '+labels[p.ch]+'</span></div><div class="mockup-conv-msg">'+p.m+'</div>';
+    var meta=document.createElement('div');
+    meta.className='mockup-conv-meta';
+    meta.innerHTML='<span class="mockup-conv-time">'+p.t+'</span>'+(p.b?'<span class="mockup-badge">'+p.b+'</span>':'');
+    d.appendChild(av);d.appendChild(body);d.appendChild(meta);
+    return d;
   }
-  convs.forEach(function(_,i){
-    setInterval(function(){rotate(i)},delays[i]);
-  });
+  function tick(){
+    var convEls=sb.querySelectorAll('.mockup-conv');
+    var ri=Math.floor(Math.random()*convEls.length);
+    var el=convEls[ri];
+    el.style.opacity='0';el.style.transform='translateX(-2rem)';
+    hdr.innerHTML='Abiertas  '+(convEls.length-1);
+    setTimeout(function(){
+      el.remove();
+      if(!queue.length){
+        for(var i=0;i<pool.length;i++)if(showing.indexOf(i)===-1)queue.push(i);
+        shuffle(queue);
+      }
+      var ni=queue.shift();
+      showing[ri]=ni;
+      var ne=mkConv(pool[ni],ri===0);
+      ne.style.opacity='0';ne.style.transform='translateX(1rem)';
+      var cur=sb.querySelectorAll('.mockup-conv');
+      if(cur.length)sb.insertBefore(ne,cur[0]);
+      else sb.insertBefore(ne,strip);
+      hdr.innerHTML='Abiertas  '+(cur.length+1);
+      ne.offsetHeight;
+      ne.style.opacity='1';ne.style.transform='';
+      var all=sb.querySelectorAll('.mockup-conv');
+      for(var j=0;j<all.length;j++)all[j].classList.toggle('active',j===0);
+    },500);
+    setTimeout(tick,10000+Math.random()*8000);
+  }
+  setTimeout(function(){
+    for(var i=0;i<initEls.length;i++){
+      initEls[i].style.opacity='1';initEls[i].style.animation='none';
+      initEls[i].style.transform='';initEls[i].style.transition='opacity .4s,transform .4s';
+    }
+    setTimeout(tick,3000);
+  },3000);
 })();
 </script>
 
