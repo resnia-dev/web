@@ -119,29 +119,32 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 .hero::before{
   content:'';position:absolute;inset:-50%;
   background:
-    radial-gradient(ellipse at 20% 50%,rgba(5,150,105,.08) 0%,transparent 50%),
-    radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.06) 0%,transparent 50%),
-    radial-gradient(ellipse at 50% 80%,rgba(52,211,153,.05) 0%,transparent 50%);
+    radial-gradient(ellipse at 60% 0%,rgba(89,246,88,.1) 0%,transparent 40%),
+    radial-gradient(ellipse at 20% 50%,rgba(5,150,105,.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.09) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 80%,rgba(52,211,153,.07) 0%,transparent 50%);
   animation:drift 20s ease-in-out infinite;z-index:0;
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .hero::before{
     background:
-      radial-gradient(ellipse at 20% 50%,rgba(52,211,153,.1) 0%,transparent 50%),
-      radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.07) 0%,transparent 50%),
-      radial-gradient(ellipse at 50% 80%,rgba(5,150,105,.06) 0%,transparent 50%);
+      radial-gradient(ellipse at 60% 0%,rgba(89,246,88,.14) 0%,transparent 40%),
+      radial-gradient(ellipse at 20% 50%,rgba(52,211,153,.15) 0%,transparent 50%),
+      radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.1) 0%,transparent 50%),
+      radial-gradient(ellipse at 50% 80%,rgba(5,150,105,.08) 0%,transparent 50%);
   }
 }
 [data-theme="dark"] .hero::before{
   background:
-    radial-gradient(ellipse at 20% 50%,rgba(52,211,153,.1) 0%,transparent 50%),
-    radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.07) 0%,transparent 50%),
-    radial-gradient(ellipse at 50% 80%,rgba(5,150,105,.06) 0%,transparent 50%);
+    radial-gradient(ellipse at 60% 0%,rgba(89,246,88,.14) 0%,transparent 40%),
+    radial-gradient(ellipse at 20% 50%,rgba(52,211,153,.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(89,246,88,.1) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 80%,rgba(5,150,105,.08) 0%,transparent 50%);
 }
 @keyframes drift{
-  0%,100%{transform:translate(0,0) scale(1);opacity:.5}
-  33%{transform:translate(5%,-3%) scale(1.05);opacity:1}
-  66%{transform:translate(-3%,5%) scale(.95);opacity:.6}
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(5%,-3%) scale(1.05)}
+  66%{transform:translate(-3%,5%) scale(.95)}
 }
 @media(prefers-reduced-motion:reduce){.hero::before{animation:none;opacity:.7}}
 .hero>*{position:relative;z-index:1}
