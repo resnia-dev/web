@@ -1,0 +1,533 @@
+{{define "demo-crm"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>CRM y contactos — Resnia</title>
+<meta name="description" content="Ficha de cliente, historial completo, etiquetas y segmentos. Todo el contexto en un clic.">
+<meta property="og:title" content="CRM y contactos — Resnia">
+<meta property="og:description" content="Ficha de cliente, historial completo, etiquetas y segmentos. Todo el contexto en un clic.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/crm">
+<link rel="canonical" href="https://{{.Domain}}/crm">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --wa:#25D366;--ig:#E4405F;--tg:#26A5E4;--em:#EA4335;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+/* Sidebar */
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+/* Contact list panel */
+.list-panel{
+  width:22rem;border-right:1px solid var(--line);display:flex;flex-direction:column;
+  flex-shrink:0;background:var(--base);
+}
+.list-header{
+  padding:.875rem 1rem;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);
+}
+.list-header h2{font-size:.875rem;font-weight:600}
+.list-header span{font-size:.75rem;color:var(--ink-faint)}
+.list-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--line);
+}
+.list-tab{
+  flex:1;padding:.5rem;text-align:center;font-size:.75rem;font-weight:500;
+  color:var(--ink-faint);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .12s,border-color .12s;
+}
+.list-tab.active{color:var(--ink);border-bottom-color:var(--green)}
+.list-search{
+  padding:.5rem .75rem;border-bottom:1px solid var(--line);
+}
+.list-search input{
+  width:100%;padding:.4rem .625rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:.375rem;color:var(--ink);font-size:.8125rem;outline:none;
+}
+.list-search input::placeholder{color:var(--ink-faint)}
+.list-items{flex:1;overflow-y:auto}
+.contact-item{
+  display:flex;align-items:center;gap:.75rem;padding:.625rem 1rem;
+  cursor:pointer;border-left:3px solid transparent;transition:background .1s;
+}
+.contact-item:hover{background:var(--surface)}
+.contact-item.active{background:var(--surface);border-left-color:var(--green)}
+.contact-avatar{
+  width:2.25rem;height:2.25rem;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;
+}
+.contact-body{flex:1;min-width:0}
+.contact-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.contact-name{font-size:.8125rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-time{font-size:.6875rem;color:var(--ink-faint);flex-shrink:0}
+.contact-bottom{display:flex;align-items:center;gap:.375rem}
+.contact-company{font-size:.75rem;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-ch{width:.875rem;height:.875rem;flex-shrink:0;color:var(--ink-faint)}
+.contact-ch.wa{color:var(--wa)}.contact-ch.em{color:var(--em)}.contact-ch.ig{color:var(--ig)}.contact-ch.tg{color:var(--tg)}
+
+/* Detail panel */
+.detail-panel{flex:1;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
+.detail-header{
+  padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;
+  border-bottom:1px solid var(--line);
+}
+.detail-avatar{
+  width:3rem;height:3rem;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.125rem;font-weight:700;
+}
+.detail-info{flex:1;min-width:0}
+.detail-name{font-size:1rem;font-weight:700}
+.detail-company{font-size:.8125rem;color:var(--ink-soft)}
+.detail-tags{display:flex;gap:.375rem;margin-top:.25rem}
+.tag{
+  padding:.125rem .5rem;border-radius:9999px;font-size:.6875rem;font-weight:500;
+  background:var(--base);border:1px solid var(--line);color:var(--ink-soft);
+}
+.tag.vip{background:rgba(251,191,36,.15);border-color:rgba(251,191,36,.3);color:#fbbf24}
+.tag.client{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.25);color:var(--accent)}
+
+.stats-row{
+  display:flex;gap:1.5rem;padding:.75rem 1.5rem;border-bottom:1px solid var(--line);
+}
+.stat{display:flex;flex-direction:column}
+.stat-value{font-size:.8125rem;font-weight:600}
+.stat-label{font-size:.6875rem;color:var(--ink-faint)}
+
+.detail-tabs{
+  display:flex;border-bottom:1px solid var(--line);
+}
+.detail-tab{
+  padding:.625rem 1.25rem;font-size:.8125rem;font-weight:500;
+  color:var(--ink-faint);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .12s,border-color .12s;
+}
+.detail-tab.active{color:var(--ink);border-bottom-color:var(--green)}
+
+.timeline{flex:1;overflow-y:auto;padding:1.25rem 1.5rem}
+.tl-date{font-size:.6875rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;margin-top:1rem}
+.tl-date:first-child{margin-top:0}
+.tl-entry{
+  display:flex;align-items:flex-start;gap:.75rem;padding:.5rem 0;
+  position:relative;
+}
+.tl-entry+.tl-entry{border-top:1px solid var(--line)}
+.tl-icon{
+  width:1.75rem;height:1.75rem;border-radius:.375rem;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--base);
+}
+.tl-icon svg{width:.875rem;height:.875rem;color:var(--ink-faint)}
+.tl-icon.wa svg{color:var(--wa)}.tl-icon.ig svg{color:var(--ig)}.tl-icon.invoice svg{color:var(--accent)}.tl-icon.meeting svg{color:#a78bfa}.tl-icon.order svg{color:#60a5fa}
+.tl-content{flex:1;min-width:0}
+.tl-text{font-size:.8125rem}
+.tl-meta{font-size:.6875rem;color:var(--ink-faint)}
+
+/* Right sidebar */
+.right-panel{
+  width:16rem;border-left:1px solid var(--line);padding:1rem;
+  flex-shrink:0;overflow-y:auto;background:var(--base);
+}
+.rp-section{margin-bottom:1.25rem}
+.rp-section h4{font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:.5rem}
+.rp-field{margin-bottom:.5rem}
+.rp-label{font-size:.6875rem;color:var(--ink-faint)}
+.rp-value{font-size:.8125rem;font-weight:500}
+.rp-value a{color:var(--accent);text-decoration:none}
+.rp-note{
+  padding:.5rem .75rem;border-radius:.375rem;background:var(--surface);
+  font-size:.75rem;color:var(--ink-soft);line-height:1.5;
+}
+.rp-note-date{font-size:.625rem;color:var(--ink-faint);margin-top:.25rem}
+
+@media(max-width:1200px){.right-panel{display:none}}
+@media(max-width:900px){
+  .list-panel{width:100%;position:absolute;inset:0;z-index:5}
+  .detail-panel{position:absolute;inset:0;z-index:6}
+  .sidebar{display:none}
+  .app{position:relative}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon active" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<!-- Contact list -->
+<div class="list-panel">
+  <div class="list-header">
+    <h2>Contactos</h2>
+    <span>147</span>
+  </div>
+  <div class="list-tabs">
+    <div class="list-tab active">Todos</div>
+    <div class="list-tab">Clientes</div>
+    <div class="list-tab">Leads</div>
+    <div class="list-tab">VIP</div>
+  </div>
+  <div class="list-search">
+    <input type="text" placeholder="Buscar contactos...">
+  </div>
+  <div class="list-items">
+
+    <div class="contact-item active">
+      <div class="contact-avatar" style="background:#7c3aed;color:#fff">LM</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Laura Mart&iacute;nez</span>
+          <span class="contact-time">10:42</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Flores del Norte S.L.</span>
+          <svg class="contact-ch wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#2563eb;color:#fff">DT</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Diego Torres</span>
+          <span class="contact-time">08:30</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">TechVision Labs</span>
+          <svg class="contact-ch em" viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#db2777;color:#fff">PG</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Paula Garc&iacute;a</span>
+          <span class="contact-time">Ayer</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Aut&oacute;noma</span>
+          <svg class="contact-ch ig" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#059669;color:#fff">CR</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Carlos Ruiz</span>
+          <span class="contact-time">Ayer</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Distribuciones BCN</span>
+          <svg class="contact-ch tg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#0891b2;color:#fff">AL</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Ana L&oacute;pez</span>
+          <span class="contact-time">4 dic</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Hotel Mar&iacute;timo</span>
+          <svg class="contact-ch em" viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#d97706;color:#fff">MF</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Miguel Fern&aacute;ndez</span>
+          <span class="contact-time">2 dic</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Ruiz &amp; Asociados</span>
+          <svg class="contact-ch wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#e11d48;color:#fff">SN</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Sof&iacute;a Navarro</span>
+          <span class="contact-time">28 nov</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Studio Creativo</span>
+          <svg class="contact-ch ig" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-item">
+      <div class="contact-avatar" style="background:#4f46e5;color:#fff">JM</div>
+      <div class="contact-body">
+        <div class="contact-top">
+          <span class="contact-name">Javier Moreno</span>
+          <span class="contact-time">25 nov</span>
+        </div>
+        <div class="contact-bottom">
+          <span class="contact-company">Importaciones JM</span>
+          <svg class="contact-ch em" viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Contact detail -->
+<div class="detail-panel">
+  <div class="detail-header">
+    <div class="detail-avatar" style="background:#7c3aed;color:#fff">LM</div>
+    <div class="detail-info">
+      <div class="detail-name">Laura Mart&iacute;nez</div>
+      <div class="detail-company">Flores del Norte S.L.</div>
+      <div class="detail-tags">
+        <span class="tag vip">VIP</span>
+        <span class="tag client">Cliente</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-value">7 conversaciones</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">14 mar 2026</span>
+      <span class="stat-label">Primera interacci&oacute;n</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" style="font-size:1rem">&#128525;</span>
+      <span class="stat-label">CSAT</span>
+    </div>
+  </div>
+
+  <div class="detail-tabs">
+    <div class="detail-tab active">Actividad</div>
+    <div class="detail-tab">Datos</div>
+    <div class="detail-tab">Notas</div>
+    <div class="detail-tab">Archivos</div>
+  </div>
+
+  <div class="timeline">
+
+    <div class="tl-date">Hoy</div>
+    <div class="tl-entry">
+      <div class="tl-icon wa">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+      </div>
+      <div class="tl-content">
+        <div class="tl-text">Consulta pedido #4821 v&iacute;a WhatsApp</div>
+        <div class="tl-meta">10:42 &middot; WhatsApp &middot; Abierta</div>
+      </div>
+    </div>
+
+    <div class="tl-date">3 dic 2026</div>
+    <div class="tl-entry">
+      <div class="tl-icon invoice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <div class="tl-content">
+        <div class="tl-text">Presupuesto enviado &mdash; 2.340&euro;</div>
+        <div class="tl-meta">14:20 &middot; Email</div>
+      </div>
+    </div>
+
+    <div class="tl-date">28 nov 2026</div>
+    <div class="tl-entry">
+      <div class="tl-icon meeting">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div class="tl-content">
+        <div class="tl-text">Reuni&oacute;n comercial &mdash; 45 min</div>
+        <div class="tl-meta">11:00 &middot; Presencial</div>
+      </div>
+    </div>
+
+    <div class="tl-date">15 nov 2026</div>
+    <div class="tl-entry">
+      <div class="tl-icon order">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
+      <div class="tl-content">
+        <div class="tl-text">Pedido #4650 completado</div>
+        <div class="tl-meta">09:15 &middot; Sistema</div>
+      </div>
+    </div>
+
+    <div class="tl-date">8 nov 2026</div>
+    <div class="tl-entry">
+      <div class="tl-icon" style="background:var(--base)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--ig)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </div>
+      <div class="tl-content">
+        <div class="tl-text">Primera interacci&oacute;n v&iacute;a Instagram</div>
+        <div class="tl-meta">16:33 &middot; Instagram &middot; DM</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Right sidebar -->
+<div class="right-panel">
+
+  <div class="rp-section">
+    <h4>Informaci&oacute;n de contacto</h4>
+    <div class="rp-field">
+      <div class="rp-label">Email</div>
+      <div class="rp-value"><a href="#">laura@floresdelnorte.es</a></div>
+    </div>
+    <div class="rp-field">
+      <div class="rp-label">Tel&eacute;fono</div>
+      <div class="rp-value">+34 612 345 678</div>
+    </div>
+    <div class="rp-field">
+      <div class="rp-label">Direcci&oacute;n</div>
+      <div class="rp-value">C/ Valencia 231, Barcelona</div>
+    </div>
+    <div class="rp-field">
+      <div class="rp-label">Web</div>
+      <div class="rp-value"><a href="#">floresdelnorte.es</a></div>
+    </div>
+  </div>
+
+  <div class="rp-section">
+    <h4>Campos personalizados</h4>
+    <div class="rp-field">
+      <div class="rp-label">Sector</div>
+      <div class="rp-value">Florister&iacute;a / Decoraci&oacute;n</div>
+    </div>
+    <div class="rp-field">
+      <div class="rp-label">Volumen anual</div>
+      <div class="rp-value">28.400&euro;</div>
+    </div>
+    <div class="rp-field">
+      <div class="rp-label">Forma de pago</div>
+      <div class="rp-value">Transferencia 30d</div>
+    </div>
+  </div>
+
+  <div class="rp-section">
+    <h4>Notas</h4>
+    <div class="rp-note">
+      Prefiere comunicaci&oacute;n por WhatsApp. Pedidos grandes siempre en la primera quincena del mes. Contacto clave: ella directamente, no pasa por recepci&oacute;n.
+    </div>
+    <div class="rp-note-date">Actualizada 3 dic 2026</div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('.contact-item').forEach(function(el){
+  el.addEventListener('click',function(){
+    document.querySelectorAll('.contact-item').forEach(function(i){i.classList.remove('active')});
+    this.classList.add('active');
+  });
+});
+document.querySelectorAll('.list-tab').forEach(function(el){
+  el.addEventListener('click',function(){
+    this.parentNode.querySelectorAll('.list-tab').forEach(function(t){t.classList.remove('active')});
+    this.classList.add('active');
+  });
+});
+document.querySelectorAll('.detail-tab').forEach(function(el){
+  el.addEventListener('click',function(){
+    this.parentNode.querySelectorAll('.detail-tab').forEach(function(t){t.classList.remove('active')});
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
+{{end}}

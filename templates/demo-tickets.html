@@ -1,0 +1,464 @@
+{{define "demo-tickets"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Tickets y soporte — Resnia</title>
+<meta name="description" content="Sistema de tickets con prioridad, asignaci&oacute;n y SLA. Resuelve r&aacute;pido, mide todo.">
+<meta property="og:title" content="Tickets y soporte — Resnia">
+<meta property="og:description" content="Sistema de tickets con prioridad, asignaci&oacute;n y SLA. Resuelve r&aacute;pido, mide todo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/tickets">
+<link rel="canonical" href="https://{{.Domain}}/tickets">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --danger:#f87171;--warning:#fbbf24;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+/* --- Sidebar --- */
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+/* --- Main content --- */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.main-header{
+  padding:.75rem 1.25rem;display:flex;align-items:center;gap:.75rem;
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.main-header h1{font-size:1rem;font-weight:700;flex:1}
+.btn-new{
+  padding:.4rem .875rem;background:var(--green);color:var(--on-accent);
+  border:none;border-radius:.375rem;font-size:.8125rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;display:inline-flex;align-items:center;gap:.375rem;
+}
+.btn-new:hover{opacity:.85}
+.btn-new svg{width:.875rem;height:.875rem}
+.header-controls{display:flex;align-items:center;gap:.5rem}
+.header-btn{
+  background:none;border:1px solid var(--line);border-radius:.375rem;
+  color:var(--ink-soft);padding:.35rem .625rem;font-size:.75rem;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.3rem;transition:border-color .12s,color .12s;
+}
+.header-btn:hover{border-color:var(--ink-soft);color:var(--ink)}
+.header-btn svg{width:.8125rem;height:.8125rem}
+
+/* --- Kanban board --- */
+.kanban{
+  flex:1;display:flex;gap:0;overflow-x:auto;overflow-y:hidden;padding:0;
+}
+.kanban-col{
+  min-width:17rem;max-width:22rem;flex:1;display:flex;flex-direction:column;
+  border-right:1px solid var(--line);
+}
+.kanban-col:last-child{border-right:none}
+.col-header{
+  padding:.625rem 1rem;display:flex;align-items:center;gap:.5rem;
+  border-bottom:1px solid var(--line);flex-shrink:0;background:var(--base);
+}
+.col-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.col-count{
+  min-width:1.25rem;height:1.25rem;padding:0 .35rem;border-radius:9999px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.6875rem;font-weight:600;color:var(--ink-faint);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.col-dot{width:.5rem;height:.5rem;border-radius:50%;flex-shrink:0}
+.col-dot.open{background:var(--accent)}
+.col-dot.progress{background:#3b82f6}
+.col-dot.waiting{background:var(--warning)}
+.col-dot.resolved{background:var(--ink-faint)}
+.col-cards{flex:1;overflow-y:auto;padding:.5rem .625rem;display:flex;flex-direction:column;gap:.5rem}
+
+/* --- Ticket card --- */
+.ticket{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:.75rem;cursor:pointer;transition:border-color .15s,transform .1s;
+}
+.ticket:hover{border-color:var(--ink-faint);transform:translateY(-1px)}
+.ticket-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem}
+.ticket-id{font-size:.6875rem;color:var(--ink-faint);font-weight:500;font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,monospace}
+.ticket-channel{color:var(--ink-faint);display:flex;align-items:center}
+.ticket-channel svg{width:.8125rem;height:.8125rem}
+.ticket-title{font-size:.8125rem;font-weight:600;line-height:1.4;margin-bottom:.5rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ticket-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.priority{
+  padding:.1rem .4rem;border-radius:.25rem;font-size:.625rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;line-height:1.4;
+}
+.priority.alta{background:rgba(248,113,113,.15);color:var(--danger)}
+.priority.media{background:rgba(251,191,36,.15);color:var(--warning)}
+.priority.baja{background:rgba(106,116,130,.2);color:var(--ink-faint)}
+.ticket-assignee{
+  display:flex;align-items:center;gap:.3rem;font-size:.6875rem;color:var(--ink-faint);
+}
+.mini-avatar{
+  width:1.25rem;height:1.25rem;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.5rem;font-weight:700;flex-shrink:0;
+}
+.mini-avatar.a1{background:#6366f1;color:#fff}
+.mini-avatar.a2{background:#ec4899;color:#fff}
+.mini-avatar.a3{background:#f59e0b;color:#fff}
+.mini-avatar.a4{background:#14b8a6;color:#fff}
+.mini-avatar.a5{background:#8b5cf6;color:#fff}
+.mini-avatar.a6{background:#ef4444;color:#fff}
+.ticket-time{font-size:.6875rem;color:var(--ink-faint);margin-left:auto;white-space:nowrap}
+.sla-badge{
+  display:inline-flex;align-items:center;gap:.25rem;
+  padding:.1rem .4rem;border-radius:.25rem;font-size:.625rem;font-weight:600;
+}
+.sla-badge.warn{background:rgba(251,191,36,.15);color:var(--warning)}
+.sla-badge.ok{background:rgba(52,211,153,.12);color:var(--accent)}
+.sla-badge svg{width:.625rem;height:.625rem}
+.ticket-extra{font-size:.6875rem;color:var(--ink-faint);margin-top:.375rem;display:flex;align-items:center;gap:.25rem}
+.ticket-extra svg{width:.6875rem;height:.6875rem;flex-shrink:0}
+
+/* Resolved column faded */
+.kanban-col.resolved .ticket{opacity:.55}
+.kanban-col.resolved .ticket:hover{opacity:.75}
+
+/* Scrollbar */
+.col-cards::-webkit-scrollbar{width:4px}
+.col-cards::-webkit-scrollbar-track{background:transparent}
+.col-cards::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .kanban-col{min-width:15rem}
+}
+@media(max-width:600px){
+  .kanban{flex-direction:column;overflow-x:hidden;overflow-y:auto}
+  .kanban-col{min-width:100%;max-width:100%;border-right:none;border-bottom:1px solid var(--line)}
+  .col-cards{max-height:none}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </div>
+  <div class="sb-icon active" title="Tickets">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<div class="main">
+  <div class="main-header">
+    <h1>Tickets</h1>
+    <div class="header-controls">
+      <button class="header-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filtrar
+      </button>
+      <button class="header-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="14" y2="15"/><line x1="4" y1="3" x2="10" y2="3"/></svg>
+        Ordenar
+      </button>
+    </div>
+    <button class="btn-new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo ticket
+    </button>
+  </div>
+
+  <div class="kanban">
+
+    <!-- Abiertos -->
+    <div class="kanban-col">
+      <div class="col-header">
+        <span class="col-dot open"></span>
+        <span class="col-title">Abiertos</span>
+        <span class="col-count">4</span>
+      </div>
+      <div class="col-cards">
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#142</span>
+            <span class="ticket-channel" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+          </div>
+          <div class="ticket-title">Error en exportaci&oacute;n PDF</div>
+          <div class="ticket-meta">
+            <span class="priority alta">Alta</span>
+            <span class="ticket-assignee"><span class="mini-avatar a1">LM</span> Laura M.</span>
+            <span class="ticket-time">hace 2h</span>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#141</span>
+            <span class="ticket-channel" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span>
+          </div>
+          <div class="ticket-title">No recibe notificaciones</div>
+          <div class="ticket-meta">
+            <span class="priority media">Media</span>
+            <span class="ticket-assignee"><span class="mini-avatar a2">DT</span> Diego T.</span>
+            <span class="ticket-time">hace 5h</span>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#140</span>
+            <span class="ticket-channel" title="Portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>
+          </div>
+          <div class="ticket-title">Cambio de plan</div>
+          <div class="ticket-meta">
+            <span class="priority baja">Baja</span>
+            <span class="ticket-assignee"><span class="mini-avatar a3">PG</span> Paula G.</span>
+            <span class="ticket-time">hace 1d</span>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#139</span>
+            <span class="ticket-channel" title="API"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+          </div>
+          <div class="ticket-title">API rate limit</div>
+          <div class="ticket-meta">
+            <span class="priority alta">Alta</span>
+            <span class="ticket-assignee"><span class="mini-avatar a4">CR</span> Carlos R.</span>
+            <span class="ticket-time">hace 1d</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- En progreso -->
+    <div class="kanban-col">
+      <div class="col-header">
+        <span class="col-dot progress"></span>
+        <span class="col-title">En progreso</span>
+        <span class="col-count">3</span>
+      </div>
+      <div class="col-cards">
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#138</span>
+            <span class="ticket-channel" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+          </div>
+          <div class="ticket-title">Integraci&oacute;n Shopify</div>
+          <div class="ticket-meta">
+            <span class="priority alta">Alta</span>
+            <span class="ticket-assignee"><span class="mini-avatar a5">AL</span> Ana L.</span>
+          </div>
+          <div class="ticket-extra">
+            <span class="sla-badge warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              SLA: 4h restantes
+            </span>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#137</span>
+            <span class="ticket-channel" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span>
+          </div>
+          <div class="ticket-title">Error de sincronizaci&oacute;n</div>
+          <div class="ticket-meta">
+            <span class="priority media">Media</span>
+            <span class="ticket-assignee"><span class="mini-avatar a6">MF</span> Miguel F.</span>
+          </div>
+          <div class="ticket-extra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Asignado a Mar&iacute;a P.
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#136</span>
+            <span class="ticket-channel" title="Portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>
+          </div>
+          <div class="ticket-title">Personalizar plantilla</div>
+          <div class="ticket-meta">
+            <span class="priority baja">Baja</span>
+            <span class="ticket-assignee"><span class="mini-avatar a1">SN</span> Sof&iacute;a N.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Esperando -->
+    <div class="kanban-col">
+      <div class="col-header">
+        <span class="col-dot waiting"></span>
+        <span class="col-title">Esperando</span>
+        <span class="col-count">2</span>
+      </div>
+      <div class="col-cards">
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#135</span>
+            <span class="ticket-channel" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+          </div>
+          <div class="ticket-title">Configurar webhooks</div>
+          <div class="ticket-meta">
+            <span class="priority media">Media</span>
+            <span class="ticket-assignee"><span class="mini-avatar a2">JM</span> Javier M.</span>
+          </div>
+          <div class="ticket-extra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Esperando cliente
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#134</span>
+            <span class="ticket-channel" title="Telegram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+          </div>
+          <div class="ticket-title">Migraci&oacute;n datos</div>
+          <div class="ticket-meta">
+            <span class="priority alta">Alta</span>
+            <span class="ticket-assignee"><span class="mini-avatar a2">DT</span> Diego T.</span>
+          </div>
+          <div class="ticket-extra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Esperando IT
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Resueltos -->
+    <div class="kanban-col resolved">
+      <div class="col-header">
+        <span class="col-dot resolved"></span>
+        <span class="col-title">Resueltos</span>
+        <span class="col-count">3</span>
+      </div>
+      <div class="col-cards">
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#133</span>
+            <span class="ticket-channel" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+          </div>
+          <div class="ticket-title">Factura duplicada</div>
+          <div class="ticket-meta">
+            <span class="ticket-time" style="margin-left:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:.75rem;height:.75rem;vertical-align:middle;margin-right:.2rem"><polyline points="20 6 9 17 4 12"/></svg>
+              Resuelto hace 2h
+            </span>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#132</span>
+            <span class="ticket-channel" title="Portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>
+          </div>
+          <div class="ticket-title">Reset contrase&ntilde;a</div>
+          <div class="ticket-meta">
+            <span class="ticket-time" style="margin-left:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:.75rem;height:.75rem;vertical-align:middle;margin-right:.2rem"><polyline points="20 6 9 17 4 12"/></svg>
+              Resuelto ayer
+            </span>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-id">#131</span>
+            <span class="ticket-channel" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span>
+          </div>
+          <div class="ticket-title">Error login m&oacute;vil</div>
+          <div class="ticket-meta">
+            <span class="ticket-time" style="margin-left:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:.75rem;height:.75rem;vertical-align:middle;margin-right:.2rem"><polyline points="20 6 9 17 4 12"/></svg>
+              Resuelto hace 2d
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+</body>
+</html>
+{{end}}

@@ -1,0 +1,560 @@
+{{define "demo-calendar"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Calendario y fichajes — Resnia</title>
+<meta name="description" content="Agenda de equipo, fichajes y control horario. Citas con clientes, disponibilidad y horas trabajadas. Sincroniza con Google Calendar.">
+<meta property="og:title" content="Calendario y fichajes — Resnia">
+<meta property="og:description" content="Agenda de equipo, fichajes y control horario. Citas con clientes, disponibilidad y horas trabajadas. Sincroniza con Google Calendar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/calendar">
+<link rel="canonical" href="https://{{.Domain}}/calendar">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --blue:#60a5fa;--orange:#fb923c;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+.cal-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.cal-toolbar{
+  padding:.75rem 1.25rem;display:flex;align-items:center;gap:.75rem;
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.cal-nav{display:flex;align-items:center;gap:.5rem}
+.cal-nav-btn{
+  width:2rem;height:2rem;border-radius:.375rem;border:1px solid var(--line);
+  background:none;color:var(--ink-soft);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .12s,color .12s;
+}
+.cal-nav-btn:hover{border-color:var(--ink-soft);color:var(--ink)}
+.cal-nav-btn svg{width:1rem;height:1rem}
+.cal-title{font-size:1.125rem;font-weight:700;white-space:nowrap}
+.cal-today{
+  padding:.35rem .75rem;border-radius:.375rem;border:1px solid var(--line);
+  background:none;color:var(--ink-soft);font-size:.75rem;font-weight:600;
+  cursor:pointer;transition:border-color .12s,color .12s;
+}
+.cal-today:hover{border-color:var(--ink-soft);color:var(--ink)}
+.cal-spacer{flex:1}
+.cal-views{display:flex;gap:0;border:1px solid var(--line);border-radius:.375rem;overflow:hidden}
+.cal-view{
+  padding:.35rem .75rem;background:none;border:none;color:var(--ink-faint);
+  font-size:.75rem;font-weight:500;cursor:pointer;transition:background .12s,color .12s;
+  border-right:1px solid var(--line);
+}
+.cal-view:last-child{border-right:none}
+.cal-view.active{background:var(--surface);color:var(--ink)}
+.cal-view:hover:not(.active){color:var(--ink-soft)}
+
+.cal-grid-wrap{flex:1;overflow-y:auto;padding:0 1.25rem 1.25rem}
+
+.cal-weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border-bottom:1px solid var(--line);
+}
+.cal-weekday{
+  padding:.5rem 0;text-align:center;font-size:.6875rem;font-weight:600;
+  color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;
+}
+
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border-left:1px solid var(--line);
+}
+.cal-day{
+  min-height:5.5rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:.375rem .5rem;cursor:pointer;transition:background .1s;
+  display:flex;flex-direction:column;gap:.1875rem;
+}
+.cal-day:hover{background:var(--surface)}
+.cal-day.selected{background:var(--surface)}
+.cal-day.outside{opacity:.3}
+.cal-day-num{
+  font-size:.75rem;font-weight:500;color:var(--ink-soft);
+  width:1.5rem;height:1.5rem;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;
+}
+.cal-day.today .cal-day-num{
+  background:var(--green);color:var(--on-accent);font-weight:700;
+}
+
+.cal-event{
+  padding:.125rem .375rem;border-radius:.25rem;font-size:.625rem;font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;
+  cursor:pointer;
+}
+.cal-event.blue{background:rgba(96,165,250,.18);color:var(--blue)}
+.cal-event.green{background:rgba(52,211,153,.18);color:var(--accent)}
+.cal-event.orange{background:rgba(251,146,60,.18);color:var(--orange)}
+
+.detail-panel{
+  width:18rem;border-left:1px solid var(--line);
+  flex-shrink:0;overflow-y:auto;background:var(--base);
+  display:flex;flex-direction:column;
+}
+.detail-header{
+  padding:1rem 1.25rem;border-bottom:1px solid var(--line);
+}
+.detail-header h3{font-size:.9375rem;font-weight:700}
+.detail-header p{font-size:.75rem;color:var(--ink-faint);margin-top:.125rem}
+
+.detail-events{flex:1;overflow-y:auto;padding:.75rem 1.25rem}
+.detail-event{
+  padding:.75rem;border-radius:.5rem;background:var(--surface);
+  margin-bottom:.625rem;border-left:3px solid var(--line);
+}
+.detail-event.blue{border-left-color:var(--blue)}
+.detail-event.green{border-left-color:var(--accent)}
+.detail-event.orange{border-left-color:var(--orange)}
+.detail-event-time{font-size:.6875rem;color:var(--ink-faint);margin-bottom:.25rem}
+.detail-event-title{font-size:.8125rem;font-weight:600}
+.detail-event-meta{font-size:.6875rem;color:var(--ink-faint);margin-top:.25rem;display:flex;align-items:center;gap:.25rem}
+.detail-event-meta svg{width:.75rem;height:.75rem;flex-shrink:0}
+
+.detail-footer{
+  padding:.75rem 1.25rem;border-top:1px solid var(--line);
+}
+.detail-footer button{
+  width:100%;padding:.5rem;background:var(--green);color:var(--on-accent);
+  border:none;border-radius:.5rem;font-size:.8125rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;display:flex;align-items:center;
+  justify-content:center;gap:.375rem;
+}
+.detail-footer button:hover{opacity:.85}
+.detail-footer button svg{width:.875rem;height:.875rem}
+
+.main-tabs{
+  display:flex;border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.main-tab{
+  padding:.625rem 1.25rem;background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--ink-faint);font-size:.8125rem;font-weight:600;cursor:pointer;
+  transition:color .12s,border-color .12s;
+}
+.main-tab:hover{color:var(--ink-soft)}
+.main-tab.active{color:var(--ink);border-bottom-color:var(--green)}
+
+.view-calendar,.view-fichajes{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.view-fichajes{display:none}
+
+.fich-content{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:1.25rem}
+
+.fich-clockin{
+  background:var(--surface);border-radius:.75rem;padding:1.25rem;
+  display:flex;align-items:center;gap:1rem;border:1px solid var(--line);
+}
+.fich-clockin-icon{
+  width:3rem;height:3rem;border-radius:50%;
+  background:rgba(52,211,153,.15);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.fich-clockin-icon svg{width:1.25rem;height:1.25rem}
+.fich-clockin-info{flex:1}
+.fich-clockin-label{font-size:.8125rem;color:var(--ink-soft)}
+.fich-clockin-timer{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin-top:.125rem}
+.fich-clockin-btn{
+  padding:.5rem 1rem;background:#ef4444;color:#fff;border:none;border-radius:.5rem;
+  font-size:.8125rem;font-weight:600;cursor:pointer;transition:opacity .15s;white-space:nowrap;
+}
+.fich-clockin-btn:hover{opacity:.85}
+
+.fich-section-title{font-size:.8125rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em}
+
+.fich-bars{display:flex;align-items:flex-end;gap:.5rem;height:6rem;padding-top:.5rem}
+.fich-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.fich-bar{
+  width:100%;border-radius:.25rem .25rem 0 0;background:rgba(52,211,153,.25);
+  min-height:2px;transition:height .3s;
+}
+.fich-bar.today-bar{background:var(--accent)}
+.fich-bar-label{font-size:.625rem;color:var(--ink-faint);font-weight:500}
+.fich-bar-hours{font-size:.5625rem;color:var(--ink-faint)}
+
+.fich-team{width:100%;border-collapse:collapse}
+.fich-team th{
+  text-align:left;font-size:.6875rem;font-weight:600;color:var(--ink-faint);
+  text-transform:uppercase;letter-spacing:.06em;padding:.5rem .625rem;
+  border-bottom:1px solid var(--line);
+}
+.fich-team td{
+  padding:.625rem;font-size:.8125rem;border-bottom:1px solid var(--line);
+}
+.fich-team tr:last-child td{border-bottom:none}
+.fich-status{
+  display:inline-flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500;
+}
+.fich-dot{width:.5rem;height:.5rem;border-radius:50%;flex-shrink:0}
+.fich-dot.on{background:var(--accent)}
+.fich-dot.pause{background:var(--orange)}
+.fich-dot.off{background:var(--ink-faint)}
+
+@media(max-width:1024px){.detail-panel{display:none}}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .cal-toolbar{padding:.5rem .75rem}
+  .cal-title{font-size:.9375rem}
+  .fich-clockin{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon active" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<div class="cal-main">
+  <div class="main-tabs">
+    <button class="main-tab active" data-view="calendar">Calendario</button>
+    <button class="main-tab" data-view="fichajes">Fichajes</button>
+  </div>
+
+  <div class="view-calendar">
+  <div class="cal-toolbar">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" id="prevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="cal-nav-btn" id="nextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <h1 class="cal-title" id="calTitle">Diciembre 2026</h1>
+    <button class="cal-today" id="todayBtn">Hoy</button>
+    <div class="cal-spacer"></div>
+    <div class="cal-views">
+      <button class="cal-view active">Mes</button>
+      <button class="cal-view">Semana</button>
+      <button class="cal-view">D&iacute;a</button>
+    </div>
+  </div>
+
+  <div class="cal-grid-wrap">
+    <div class="cal-weekdays">
+      <div class="cal-weekday">Lun</div>
+      <div class="cal-weekday">Mar</div>
+      <div class="cal-weekday">Mi&eacute;</div>
+      <div class="cal-weekday">Jue</div>
+      <div class="cal-weekday">Vie</div>
+      <div class="cal-weekday">S&aacute;b</div>
+      <div class="cal-weekday">Dom</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  </div>
+
+  <div class="view-fichajes" id="viewFichajes">
+    <div class="fich-content">
+      <div class="fich-clockin">
+        <div class="fich-clockin-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div class="fich-clockin-info">
+          <div class="fich-clockin-label">Trabajando desde las 09:12</div>
+          <div class="fich-clockin-timer" id="fichTimer">3h 47m</div>
+        </div>
+        <button class="fich-clockin-btn">Fichar salida</button>
+      </div>
+
+      <div class="fich-section-title">Horas esta semana</div>
+      <div class="fich-bars">
+        <div class="fich-bar-col"><div class="fich-bar-hours">8h</div><div class="fich-bar" style="height:100%"></div><div class="fich-bar-label">Lun</div></div>
+        <div class="fich-bar-col"><div class="fich-bar-hours">7.5h</div><div class="fich-bar" style="height:94%"></div><div class="fich-bar-label">Mar</div></div>
+        <div class="fich-bar-col"><div class="fich-bar-hours">3.8h</div><div class="fich-bar today-bar" style="height:48%"></div><div class="fich-bar-label">Mi&eacute;</div></div>
+        <div class="fich-bar-col"><div class="fich-bar-hours">—</div><div class="fich-bar" style="height:2px"></div><div class="fich-bar-label">Jue</div></div>
+        <div class="fich-bar-col"><div class="fich-bar-hours">—</div><div class="fich-bar" style="height:2px"></div><div class="fich-bar-label">Vie</div></div>
+        <div class="fich-bar-col"><div class="fich-bar-hours">—</div><div class="fich-bar" style="height:2px"></div><div class="fich-bar-label">S&aacute;b</div></div>
+        <div class="fich-bar-col"><div class="fich-bar-hours">—</div><div class="fich-bar" style="height:2px"></div><div class="fich-bar-label">Dom</div></div>
+      </div>
+
+      <div class="fich-section-title">Equipo hoy</div>
+      <table class="fich-team">
+        <thead><tr><th>Nombre</th><th>Estado</th><th>Entrada</th><th>Total hoy</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Mar&iacute;a P&eacute;rez</td>
+            <td><span class="fich-status"><span class="fich-dot on"></span>Trabajando</span></td>
+            <td>08:45</td>
+            <td>4h 14m</td>
+          </tr>
+          <tr>
+            <td>Pablo Ruiz</td>
+            <td><span class="fich-status"><span class="fich-dot pause"></span>Pausa</span></td>
+            <td>09:00</td>
+            <td>3h 32m</td>
+          </tr>
+          <tr>
+            <td>Ana Torres</td>
+            <td><span class="fich-status"><span class="fich-dot on"></span>Trabajando</span></td>
+            <td>09:12</td>
+            <td>3h 47m</td>
+          </tr>
+          <tr>
+            <td>David L&oacute;pez</td>
+            <td><span class="fich-status"><span class="fich-dot off"></span>Desconectado</span></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <h3 id="detailDate">9 de diciembre, 2026</h3>
+    <p id="detailSub">Mi&eacute;rcoles</p>
+  </div>
+  <div class="detail-events" id="detailEvents"></div>
+  <div class="detail-footer">
+    <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>A&ntilde;adir evento</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var EVENTS={
+    '2026-12-01':[{t:'10:00',title:'Reunión equipo',c:'blue',who:'María, Pablo, Ana'}],
+    '2026-12-02':[{t:'09:30',title:'Envío pedido #891',c:'green',who:'Almacén'}],
+    '2026-12-03':[{t:'16:00',title:'Llamada proveedor',c:'orange',who:'Suministros Vega'}],
+    '2026-12-07':[{t:'11:00',title:'Seguimiento Laura',c:'orange',who:'Laura Martínez'}],
+    '2026-12-09':[
+      {t:'09:00',title:'Standup semanal',c:'blue',who:'Todo el equipo'},
+      {t:'12:00',title:'Almuerzo cliente',c:'green',who:'Navarro & Hijos'},
+      {t:'16:30',title:'Rev. presupuesto',c:'orange',who:'Contabilidad'}
+    ],
+    '2026-12-10':[{t:'15:00',title:'Demo cliente',c:'blue',who:'Grupo Almeida'}],
+    '2026-12-11':[{t:'10:30',title:'Entrevista candidato',c:'green',who:'RRHH, David López'}],
+    '2026-12-14':[{t:'09:00',title:'Planning sprint',c:'blue',who:'Desarrollo'}],
+    '2026-12-16':[{t:'14:00',title:'Presupuesto Navarro',c:'orange',who:'Navarro & Hijos'}],
+    '2026-12-18':[{t:'11:00',title:'Entrega proyecto',c:'green',who:'Cliente Meridian'}],
+    '2026-12-21':[{t:'10:00',title:'Review Q4',c:'blue',who:'Dirección'}],
+    '2026-12-22':[{t:'13:00',title:'Comida Navidad equipo',c:'green',who:'Todo el equipo'}],
+    '2026-12-23':[{t:'09:30',title:'Cierre fiscal',c:'orange',who:'Contabilidad'}],
+    '2026-12-28':[{t:'10:00',title:'Planificación enero',c:'blue',who:'María, Pablo'}],
+    '2026-12-30':[{t:'16:00',title:'Inventario anual',c:'green',who:'Almacén'}]
+  };
+
+  var MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var DAYS_LONG=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  var MONTHS_LONG=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  var curYear=2026, curMonth=11, selectedDay=9;
+
+  function pad(n){return n<10?'0'+n:''+n}
+  function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+
+  function render(){
+    document.getElementById('calTitle').textContent=MONTHS[curMonth]+' '+curYear;
+
+    var first=new Date(curYear,curMonth,1);
+    var startDow=(first.getDay()+6)%7;
+    var daysInMonth=new Date(curYear,curMonth+1,0).getDate();
+    var prevDays=new Date(curYear,curMonth,0).getDate();
+
+    var grid=document.getElementById('calGrid');
+    grid.innerHTML='';
+
+    var totalCells=startDow+daysInMonth;
+    var rows=Math.ceil(totalCells/7);
+    totalCells=rows*7;
+
+    for(var i=0;i<totalCells;i++){
+      var cell=document.createElement('div');
+      cell.className='cal-day';
+      var dayNum,isOutside=false,realMonth=curMonth,realYear=curYear;
+
+      if(i<startDow){
+        dayNum=prevDays-startDow+i+1;
+        isOutside=true;
+        realMonth=curMonth-1;
+        if(realMonth<0){realMonth=11;realYear--}
+      }else if(i>=startDow+daysInMonth){
+        dayNum=i-startDow-daysInMonth+1;
+        isOutside=true;
+        realMonth=curMonth+1;
+        if(realMonth>11){realMonth=0;realYear++}
+      }else{
+        dayNum=i-startDow+1;
+      }
+
+      if(isOutside) cell.classList.add('outside');
+      if(!isOutside && curYear===2026 && curMonth===11 && dayNum===9) cell.classList.add('today');
+      if(!isOutside && dayNum===selectedDay && curMonth===11 && curYear===2026) cell.classList.add('selected');
+
+      var numEl=document.createElement('span');
+      numEl.className='cal-day-num';
+      numEl.textContent=dayNum;
+      cell.appendChild(numEl);
+
+      var k=key(realYear,realMonth,dayNum);
+      if(EVENTS[k]){
+        for(var e=0;e<EVENTS[k].length&&e<3;e++){
+          var ev=document.createElement('div');
+          ev.className='cal-event '+EVENTS[k][e].c;
+          ev.textContent=EVENTS[k][e].title;
+          cell.appendChild(ev);
+        }
+        if(EVENTS[k].length>3){
+          var more=document.createElement('div');
+          more.style.cssText='font-size:.5625rem;color:var(--ink-faint);padding-left:.375rem';
+          more.textContent='+'+(EVENTS[k].length-3)+' más';
+          cell.appendChild(more);
+        }
+      }
+
+      if(!isOutside){
+        (function(d){
+          cell.addEventListener('click',function(){
+            selectedDay=d;
+            render();
+            showDetail(d);
+          });
+        })(dayNum);
+      }
+
+      grid.appendChild(cell);
+    }
+
+    if(curMonth===11&&curYear===2026) showDetail(selectedDay);
+  }
+
+  function showDetail(day){
+    var k=key(curYear,curMonth,day);
+    var dt=new Date(curYear,curMonth,day);
+    document.getElementById('detailDate').textContent=day+' de '+MONTHS_LONG[curMonth]+', '+curYear;
+    document.getElementById('detailSub').textContent=DAYS_LONG[dt.getDay()];
+
+    var container=document.getElementById('detailEvents');
+    container.innerHTML='';
+
+    var evts=EVENTS[k];
+    if(!evts||evts.length===0){
+      container.innerHTML='<div style="text-align:center;padding:2rem 0;color:var(--ink-faint);font-size:.8125rem">Sin eventos</div>';
+      return;
+    }
+
+    for(var i=0;i<evts.length;i++){
+      var e=evts[i];
+      var div=document.createElement('div');
+      div.className='detail-event '+e.c;
+      div.innerHTML='<div class="detail-event-time">'+e.t+'</div>'
+        +'<div class="detail-event-title">'+e.title+'</div>'
+        +'<div class="detail-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>'+e.who+'</div>';
+      container.appendChild(div);
+    }
+  }
+
+  document.getElementById('prevMonth').addEventListener('click',function(){
+    curMonth--;
+    if(curMonth<0){curMonth=11;curYear--}
+    selectedDay=1;
+    render();
+  });
+  document.getElementById('nextMonth').addEventListener('click',function(){
+    curMonth++;
+    if(curMonth>11){curMonth=0;curYear++}
+    selectedDay=1;
+    render();
+  });
+  document.getElementById('todayBtn').addEventListener('click',function(){
+    curYear=2026;curMonth=11;selectedDay=9;
+    render();
+  });
+
+  document.querySelectorAll('.cal-view').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.cal-view').forEach(function(b){b.classList.remove('active')});
+      btn.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.main-tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      document.querySelectorAll('.main-tab').forEach(function(t){t.classList.remove('active')});
+      tab.classList.add('active');
+      var view=tab.getAttribute('data-view');
+      document.querySelector('.view-calendar').style.display=view==='calendar'?'flex':'none';
+      document.getElementById('viewFichajes').style.display=view==='fichajes'?'flex':'none';
+      document.getElementById('detailPanel').style.display=view==='calendar'?'':'none';
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>{{end}}

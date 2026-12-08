@@ -1,0 +1,379 @@
+{{define "demo-automations"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Automatizaciones e IA &mdash; Resnia</title>
+<meta name="description" content="Reglas, workflows y asistente IA. La plataforma trabaja por ti.">
+<meta property="og:title" content="Automatizaciones e IA &mdash; Resnia">
+<meta property="og:description" content="Reglas, workflows y asistente IA. La plataforma trabaja por ti.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/automations">
+<link rel="canonical" href="https://{{.Domain}}/automations">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --danger:#f87171;--warning:#fbbf24;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+.main{flex:1;overflow-y:auto;padding:1.5rem 2rem 2rem}
+
+.main-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap;
+}
+.main-header h1{font-size:1.25rem;font-weight:700}
+.btn-new{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.4rem .875rem;border-radius:.375rem;border:none;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.8125rem;font-weight:600;cursor:pointer;
+  transition:opacity .15s;
+}
+.btn-new:hover{opacity:.85}
+.btn-new svg{width:.875rem;height:.875rem}
+
+.section-title{font-size:.9375rem;font-weight:600;margin-bottom:.75rem}
+
+/* Rule cards */
+.rules-grid{display:flex;flex-direction:column;gap:.625rem;margin-bottom:2rem}
+.rule-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:.875rem 1.125rem;display:flex;align-items:center;gap:1rem;
+  transition:border-color .15s;
+}
+.rule-card:hover{border-color:var(--ink-faint)}
+
+/* Toggle switch — CSS only */
+.toggle{position:relative;width:2.25rem;height:1.25rem;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{
+  position:absolute;inset:0;border-radius:9999px;
+  background:var(--line);cursor:pointer;transition:background .2s;
+}
+.toggle-track::after{
+  content:'';position:absolute;top:.15rem;left:.15rem;
+  width:.95rem;height:.95rem;border-radius:50%;
+  background:var(--ink-faint);transition:transform .2s,background .2s;
+}
+.toggle input:checked+.toggle-track{background:var(--accent)}
+.toggle input:checked+.toggle-track::after{transform:translateX(1rem);background:#fff}
+
+.rule-body{flex:1;min-width:0}
+.rule-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.125rem}
+.rule-name{font-size:.8125rem;font-weight:600}
+.rule-badge{
+  padding:.0625rem .4375rem;border-radius:9999px;font-size:.625rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;
+}
+.rule-badge.paused{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);color:var(--warning)}
+.rule-desc{font-size:.75rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rule-stats{
+  flex-shrink:0;text-align:right;font-size:.6875rem;color:var(--ink-faint);
+  white-space:nowrap;
+}
+
+/* AI section */
+.ai-section{margin-top:.5rem}
+.ai-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+.ai-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:1rem 1.125rem;display:flex;flex-direction:column;gap:.625rem;
+}
+.ai-card-header{display:flex;align-items:center;gap:.5rem}
+.ai-card-icon{
+  width:1.75rem;height:1.75rem;border-radius:.375rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:rgba(52,211,153,.12);color:var(--accent);
+}
+.ai-card-icon svg{width:1rem;height:1rem}
+.ai-card-title{font-size:.8125rem;font-weight:600}
+.ai-card-desc{font-size:.75rem;color:var(--ink-soft);line-height:1.4}
+
+/* Mini mockups inside AI cards */
+.ai-mockup{
+  background:var(--base);border:1px solid var(--line);border-radius:.375rem;
+  padding:.625rem .75rem;font-size:.6875rem;line-height:1.5;
+}
+.ai-msg{margin-bottom:.375rem}
+.ai-msg-label{font-weight:600;font-size:.625rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.125rem}
+.ai-msg-label.client{color:var(--ink-faint)}
+.ai-msg-label.ai{color:var(--accent)}
+.ai-msg-text{color:var(--ink-soft)}
+.ai-draft{
+  margin-top:.375rem;padding:.5rem .625rem;
+  border:1px dashed var(--accent);border-radius:.25rem;
+  background:rgba(52,211,153,.06);
+}
+.ai-draft-label{
+  font-size:.5625rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--accent);margin-bottom:.25rem;
+}
+.ai-draft-text{color:var(--ink-soft);font-size:.6875rem}
+
+.ai-summary-box{
+  background:var(--base);border:1px solid var(--line);border-radius:.375rem;
+  padding:.625rem .75rem;font-size:.6875rem;color:var(--ink-soft);
+  line-height:1.5;font-style:italic;
+}
+
+.ai-tags{display:flex;flex-wrap:wrap;gap:.3125rem}
+.ai-tag{
+  padding:.125rem .4375rem;border-radius:9999px;font-size:.625rem;font-weight:600;
+  border:1px solid var(--line);
+}
+.ai-tag.intent{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:var(--accent)}
+.ai-tag.priority{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3);color:var(--warning)}
+
+.ai-stat{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.5rem .625rem;background:var(--base);border:1px solid var(--line);
+  border-radius:.375rem;
+}
+.ai-stat-value{font-size:1.125rem;font-weight:700;color:var(--accent)}
+.ai-stat-label{font-size:.6875rem;color:var(--ink-faint)}
+
+@media(max-width:900px){.ai-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </div>
+  <div class="sb-icon active" title="Automatizaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<div class="main">
+
+  <div class="main-header">
+    <h1>Automatizaciones</h1>
+    <button class="btn-new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nueva regla
+    </button>
+  </div>
+
+  <!-- Section 1: Reglas activas -->
+  <h2 class="section-title">Reglas activas</h2>
+  <div class="rules-grid">
+
+    <div class="rule-card">
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+      <div class="rule-body">
+        <div class="rule-top"><span class="rule-name">Asignar por canal</span></div>
+        <span class="rule-desc">Cuando llega por WhatsApp &rarr; asignar a equipo Ventas</span>
+      </div>
+      <span class="rule-stats">342 ejecuciones este mes</span>
+    </div>
+
+    <div class="rule-card">
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+      <div class="rule-body">
+        <div class="rule-top"><span class="rule-name">Respuesta fuera de horario</span></div>
+        <span class="rule-desc">Fuera de L&ndash;V 9&ndash;18h &rarr; enviar mensaje autom&aacute;tico</span>
+      </div>
+      <span class="rule-stats">89 ejecuciones este mes</span>
+    </div>
+
+    <div class="rule-card">
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+      <div class="rule-body">
+        <div class="rule-top"><span class="rule-name">Escalar tickets urgentes</span></div>
+        <span class="rule-desc">Ticket sin respuesta &gt; 2h + prioridad Alta &rarr; notificar a supervisor</span>
+      </div>
+      <span class="rule-stats">12 ejecuciones este mes</span>
+    </div>
+
+    <div class="rule-card">
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+      <div class="rule-body">
+        <div class="rule-top"><span class="rule-name">Etiquetar por idioma</span></div>
+        <span class="rule-desc">Detectar idioma del mensaje &rarr; a&ntilde;adir etiqueta (ES/EN/FR/DE)</span>
+      </div>
+      <span class="rule-stats">567 ejecuciones este mes</span>
+    </div>
+
+    <div class="rule-card">
+      <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
+      <div class="rule-body">
+        <div class="rule-top">
+          <span class="rule-name">Cerrar inactivas</span>
+          <span class="rule-badge paused">Pausada</span>
+        </div>
+        <span class="rule-desc">Conversaci&oacute;n sin respuesta &gt; 7 d&iacute;as &rarr; cerrar y enviar encuesta CSAT</span>
+      </div>
+      <span class="rule-stats">0 ejecuciones</span>
+    </div>
+
+    <div class="rule-card">
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+      <div class="rule-body">
+        <div class="rule-top"><span class="rule-name">Lead scoring</span></div>
+        <span class="rule-desc">Cliente nuevo + compra &gt; 100&euro; &rarr; marcar como VIP en CRM</span>
+      </div>
+      <span class="rule-stats">23 ejecuciones este mes</span>
+    </div>
+
+  </div>
+
+  <!-- Section 2: Asistente IA -->
+  <div class="ai-section">
+    <h2 class="section-title">Asistente IA</h2>
+    <div class="ai-grid">
+
+      <!-- Borrador de respuesta -->
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <span class="ai-card-title">Borrador de respuesta</span>
+        </div>
+        <span class="ai-card-desc">IA sugiere una respuesta basada en el historial del cliente y el contexto.</span>
+        <div class="ai-mockup">
+          <div class="ai-msg">
+            <div class="ai-msg-label client">Cliente</div>
+            <div class="ai-msg-text">Hola, quer&iacute;a saber si ten&eacute;is el modelo XR-200 en stock.</div>
+          </div>
+          <div class="ai-draft">
+            <div class="ai-draft-label">Respuesta sugerida por IA</div>
+            <div class="ai-draft-text">&iexcl;Hola! S&iacute;, el XR-200 est&aacute; disponible. Tenemos 3 unidades en almac&eacute;n. &iquest;Quieres que te prepare un presupuesto?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen de conversacion -->
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+          </div>
+          <span class="ai-card-title">Resumen de conversaci&oacute;n</span>
+        </div>
+        <span class="ai-card-desc">Genera un resumen autom&aacute;tico al cerrar una conversaci&oacute;n.</span>
+        <div class="ai-summary-box">
+          &laquo;Cliente pregunt&oacute; por disponibilidad del producto X. Se ofreci&oacute; alternativa Y. Pendiente confirmaci&oacute;n.&raquo;
+        </div>
+      </div>
+
+      <!-- Clasificacion automatica -->
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          </div>
+          <span class="ai-card-title">Clasificaci&oacute;n autom&aacute;tica</span>
+        </div>
+        <span class="ai-card-desc">Detecta intenci&oacute;n (consulta, queja, pedido, devoluci&oacute;n) y prioridad autom&aacute;ticamente.</span>
+        <div class="ai-tags">
+          <span class="ai-tag intent">Pedido</span>
+          <span class="ai-tag intent">Consulta</span>
+          <span class="ai-tag intent">Devoluci&oacute;n</span>
+          <span class="ai-tag intent">Queja</span>
+          <span class="ai-tag priority">Alta</span>
+          <span class="ai-tag priority">Media</span>
+        </div>
+      </div>
+
+      <!-- Respuestas a FAQ -->
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <span class="ai-card-title">Respuestas a FAQ</span>
+        </div>
+        <span class="ai-card-desc">Base de conocimiento: si la IA detecta una pregunta frecuente, responde autom&aacute;ticamente.</span>
+        <div class="ai-stat">
+          <span class="ai-stat-value">78%</span>
+          <span class="ai-stat-label">de preguntas resueltas sin agente</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+</body>
+</html>{{end}}

@@ -1,0 +1,420 @@
+{{define "demo-analytics"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Analytics y CSAT &mdash; Resnia</title>
+<meta name="description" content="Volumen, tiempos de respuesta y satisfacci&oacute;n del cliente. M&eacute;tricas que importan.">
+<meta property="og:title" content="Analytics y CSAT &mdash; Resnia">
+<meta property="og:description" content="Volumen, tiempos de respuesta y satisfacci&oacute;n del cliente. M&eacute;tricas que importan.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/analytics">
+<link rel="canonical" href="https://{{.Domain}}/analytics">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --danger:#f87171;--warning:#fbbf24;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+.main{flex:1;overflow-y:auto;padding:1.5rem 2rem 2rem}
+
+.main-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap;
+}
+.main-header h1{font-size:1.25rem;font-weight:700}
+.header-actions{display:flex;align-items:center;gap:.75rem}
+.date-range{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.4rem .75rem;border-radius:.375rem;
+  border:1px solid var(--line);background:var(--surface);
+  color:var(--ink-soft);font-size:.8125rem;cursor:pointer;
+}
+.date-range svg{width:.875rem;height:.875rem;color:var(--ink-faint)}
+.btn-download{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.4rem .875rem;border-radius:.375rem;border:none;
+  background:var(--accent);color:var(--on-accent);
+  font-size:.8125rem;font-weight:600;cursor:pointer;
+  transition:opacity .15s;
+}
+.btn-download:hover{opacity:.85}
+.btn-download svg{width:.875rem;height:.875rem}
+
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;
+  margin-bottom:1.5rem;
+}
+.kpi-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:1rem 1.25rem;
+}
+.kpi-label{font-size:.75rem;color:var(--ink-faint);font-weight:500;margin-bottom:.25rem}
+.kpi-value{font-size:1.5rem;font-weight:700;line-height:1.2}
+.kpi-change{
+  display:inline-flex;align-items:center;gap:.25rem;
+  font-size:.75rem;font-weight:500;margin-top:.375rem;
+}
+.kpi-change.up{color:var(--accent)}
+.kpi-change.down-good{color:var(--accent)}
+.kpi-change svg{width:.75rem;height:.75rem}
+
+.section-title{font-size:.875rem;font-weight:600;margin-bottom:.75rem}
+
+.vol-chart{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:1.25rem;margin-bottom:1.5rem;
+}
+.vol-bars{
+  display:flex;align-items:flex-end;gap:.5rem;
+  height:8rem;padding-top:.5rem;
+}
+.vol-col{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:.375rem;
+  height:100%;justify-content:flex-end;
+}
+.vol-bar{
+  width:100%;border-radius:.25rem .25rem 0 0;
+  background:var(--green);min-height:2px;
+  transition:opacity .15s;
+}
+.vol-bar.weekend{opacity:.35}
+.vol-label{font-size:.625rem;color:var(--ink-faint);font-weight:500}
+
+.two-col{
+  display:grid;grid-template-columns:1fr 1fr;gap:1rem;
+  margin-bottom:1.5rem;
+}
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:1.25rem;
+}
+
+.channel-row{
+  display:flex;align-items:center;gap:.75rem;
+  margin-bottom:.75rem;
+}
+.channel-row:last-child{margin-bottom:0}
+.channel-name{width:5.5rem;font-size:.8125rem;color:var(--ink-soft);flex-shrink:0}
+.channel-bar-wrap{flex:1;height:.5rem;background:var(--line);border-radius:.25rem;overflow:hidden}
+.channel-bar{height:100%;border-radius:.25rem}
+.channel-stat{font-size:.75rem;color:var(--ink-faint);width:5rem;text-align:right;flex-shrink:0}
+
+.csat-row{
+  display:flex;align-items:center;gap:.625rem;
+  margin-bottom:.625rem;
+}
+.csat-row:last-child{margin-bottom:0}
+.csat-emoji{font-size:1.125rem;flex-shrink:0;width:1.5rem;text-align:center}
+.csat-label{width:4.5rem;font-size:.8125rem;color:var(--ink-soft);flex-shrink:0}
+.csat-bar-wrap{flex:1;height:.5rem;background:var(--line);border-radius:.25rem;overflow:hidden}
+.csat-bar{height:100%;border-radius:.25rem}
+.csat-pct{font-size:.75rem;color:var(--ink-faint);width:2.5rem;text-align:right;flex-shrink:0}
+
+.agent-table{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  overflow:hidden;
+}
+.agent-table table{width:100%;border-collapse:collapse}
+.agent-table th{
+  text-align:left;padding:.625rem 1rem;font-size:.6875rem;font-weight:600;
+  color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;
+  border-bottom:1px solid var(--line);background:var(--surface);
+}
+.agent-table td{
+  padding:.625rem 1rem;font-size:.8125rem;border-bottom:1px solid var(--line);
+}
+.agent-table tr:last-child td{border-bottom:none}
+.agent-table tr:hover td{background:rgba(255,255,255,.02)}
+.agent-name{font-weight:500}
+.agent-csat{color:var(--accent);font-weight:600}
+.agent-load{
+  display:inline-block;padding:.125rem .5rem;border-radius:9999px;
+  font-size:.6875rem;font-weight:500;
+  background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);color:var(--accent);
+}
+
+@media(max-width:1024px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{padding:1rem}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .main-header h1{font-size:1.1rem}
+}
+@media(max-width:480px){
+  .kpi-grid{grid-template-columns:1fr}
+  .vol-bars{gap:.25rem}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+  </div>
+  <div class="sb-icon active" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<div class="main">
+
+  <div class="main-header">
+    <h1>Analytics</h1>
+    <div class="header-actions">
+      <div class="date-range">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        &Uacute;ltimos 30 d&iacute;as
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <button class="btn-download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Descargar informe
+      </button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Conversaciones</div>
+      <div class="kpi-value">342</div>
+      <div class="kpi-change up">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M3 5l3-3 3 3"/></svg>
+        12% vs mes anterior
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tiempo medio respuesta</div>
+      <div class="kpi-value">4m 23s</div>
+      <div class="kpi-change down-good">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M3 7l3 3 3-3"/></svg>
+        18% vs mes anterior
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Resueltas</div>
+      <div class="kpi-value">298</div>
+      <div class="kpi-change up">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M3 5l3-3 3 3"/></svg>
+        8% vs mes anterior
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">CSAT</div>
+      <div class="kpi-value">4.6<span style="font-size:.875rem;font-weight:400;color:var(--ink-faint)">/5</span></div>
+      <div class="kpi-change up">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M3 5l3-3 3 3"/></svg>
+        +0.3 vs mes anterior
+      </div>
+    </div>
+  </div>
+
+  <div class="vol-chart">
+    <div class="section-title">Volumen por d&iacute;a</div>
+    <div class="vol-bars">
+      <div class="vol-col"><div class="vol-bar" style="height:51%"></div><div class="vol-label">L</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:69%"></div><div class="vol-label">M</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:89%"></div><div class="vol-label">X</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:80%"></div><div class="vol-label">J</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:100%"></div><div class="vol-label">V</div></div>
+      <div class="vol-col"><div class="vol-bar weekend" style="height:63%"></div><div class="vol-label">S</div></div>
+      <div class="vol-col"><div class="vol-bar weekend" style="height:23%"></div><div class="vol-label">D</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:71%"></div><div class="vol-label">L</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:83%"></div><div class="vol-label">M</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:94%"></div><div class="vol-label">X</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:77%"></div><div class="vol-label">J</div></div>
+      <div class="vol-col"><div class="vol-bar" style="height:86%"></div><div class="vol-label">V</div></div>
+      <div class="vol-col"><div class="vol-bar weekend" style="height:34%"></div><div class="vol-label">S</div></div>
+      <div class="vol-col"><div class="vol-bar weekend" style="height:17%"></div><div class="vol-label">D</div></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="section-title">Por canal</div>
+      <div class="channel-row">
+        <div class="channel-name">WhatsApp</div>
+        <div class="channel-bar-wrap"><div class="channel-bar" style="width:41%;background:#25D366"></div></div>
+        <div class="channel-stat">142 (41%)</div>
+      </div>
+      <div class="channel-row">
+        <div class="channel-name">Email</div>
+        <div class="channel-bar-wrap"><div class="channel-bar" style="width:29%;background:#EA4335"></div></div>
+        <div class="channel-stat">98 (29%)</div>
+      </div>
+      <div class="channel-row">
+        <div class="channel-name">Instagram</div>
+        <div class="channel-bar-wrap"><div class="channel-bar" style="width:18%;background:#E4405F"></div></div>
+        <div class="channel-stat">62 (18%)</div>
+      </div>
+      <div class="channel-row">
+        <div class="channel-name">Telegram</div>
+        <div class="channel-bar-wrap"><div class="channel-bar" style="width:12%;background:#26A5E4"></div></div>
+        <div class="channel-stat">40 (12%)</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="section-title">CSAT distribuci&oacute;n</div>
+      <div class="csat-row">
+        <div class="csat-emoji">&#x1F60D;</div>
+        <div class="csat-label">Excelente</div>
+        <div class="csat-bar-wrap"><div class="csat-bar" style="width:45%;background:var(--accent)"></div></div>
+        <div class="csat-pct">45%</div>
+      </div>
+      <div class="csat-row">
+        <div class="csat-emoji">&#x1F642;</div>
+        <div class="csat-label">Buena</div>
+        <div class="csat-bar-wrap"><div class="csat-bar" style="width:30%;background:var(--green)"></div></div>
+        <div class="csat-pct">30%</div>
+      </div>
+      <div class="csat-row">
+        <div class="csat-emoji">&#x1F610;</div>
+        <div class="csat-label">Normal</div>
+        <div class="csat-bar-wrap"><div class="csat-bar" style="width:15%;background:var(--warning)"></div></div>
+        <div class="csat-pct">15%</div>
+      </div>
+      <div class="csat-row">
+        <div class="csat-emoji">&#x1F615;</div>
+        <div class="csat-label">Mala</div>
+        <div class="csat-bar-wrap"><div class="csat-bar" style="width:7%;background:#fb923c"></div></div>
+        <div class="csat-pct">7%</div>
+      </div>
+      <div class="csat-row">
+        <div class="csat-emoji">&#x1F61E;</div>
+        <div class="csat-label">Muy mala</div>
+        <div class="csat-bar-wrap"><div class="csat-bar" style="width:3%;background:var(--danger)"></div></div>
+        <div class="csat-pct">3%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-table">
+    <div class="section-title" style="padding:1rem 1rem .5rem">Rendimiento por agente</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Agente</th>
+          <th>Resueltas</th>
+          <th>Tiempo medio</th>
+          <th>CSAT</th>
+          <th>Carga actual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="agent-name">Mar&iacute;a P&eacute;rez</td>
+          <td>89</td>
+          <td>3m 45s</td>
+          <td class="agent-csat">4.8</td>
+          <td><span class="agent-load">12 abiertas</span></td>
+        </tr>
+        <tr>
+          <td class="agent-name">&Aacute;lex Romero</td>
+          <td>76</td>
+          <td>5m 12s</td>
+          <td class="agent-csat">4.5</td>
+          <td><span class="agent-load">8 abiertas</span></td>
+        </tr>
+        <tr>
+          <td class="agent-name">Carmen Vidal</td>
+          <td>65</td>
+          <td>4m 02s</td>
+          <td class="agent-csat">4.7</td>
+          <td><span class="agent-load">10 abiertas</span></td>
+        </tr>
+        <tr>
+          <td class="agent-name">Pedro S&aacute;nchez</td>
+          <td>42</td>
+          <td>6m 30s</td>
+          <td class="agent-csat">4.3</td>
+          <td><span class="agent-load">5 abiertas</span></td>
+        </tr>
+        <tr>
+          <td class="agent-name">Luc&iacute;a Mart&iacute;n</td>
+          <td>26</td>
+          <td>3m 15s</td>
+          <td class="agent-csat">4.9</td>
+          <td><span class="agent-load">3 abiertas</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+</div>
+
+</body>
+</html>
+{{end}}

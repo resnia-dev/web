@@ -56,6 +56,13 @@ func main() {
 
 	modules := map[string]*template.Template{
 		"conversations": pageTmpl("templates/demo-conversations.html"),
+		"calendar":      pageTmpl("templates/demo-calendar.html"),
+		"automations":   pageTmpl("templates/demo-automations.html"),
+		"invoicing":     pageTmpl("templates/demo-invoicing.html"),
+		"crm":           pageTmpl("templates/demo-crm.html"),
+		"tickets":       pageTmpl("templates/demo-tickets.html"),
+		"analytics":     pageTmpl("templates/demo-analytics.html"),
+		"phone":         pageTmpl("templates/demo-phone.html"),
 	}
 
 	pages := handler.NewPages(
@@ -116,6 +123,13 @@ func main() {
 	mux.HandleFunc("/privacy", pages.Privacy)
 	mux.HandleFunc("/terms", pages.Terms)
 	mux.HandleFunc("/conversations", pages.Module)
+	mux.HandleFunc("/calendar", pages.Module)
+	mux.HandleFunc("/automations", pages.Module)
+	mux.HandleFunc("/invoicing", pages.Module)
+	mux.HandleFunc("/crm", pages.Module)
+	mux.HandleFunc("/tickets", pages.Module)
+	mux.HandleFunc("/analytics", pages.Module)
+	mux.HandleFunc("/phone", pages.Module)
 
 	mux.HandleFunc("/blog", blog.Index)
 	mux.HandleFunc("/blog/", blog.Post)

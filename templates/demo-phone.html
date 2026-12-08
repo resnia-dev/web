@@ -1,0 +1,706 @@
+{{define "demo-phone"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Centralita y VoIP — Resnia</title>
+<meta name="description" content="Centralita virtual, IVR, colas y grabaci&oacute;n. Llamadas integradas en tu bandeja.">
+<meta property="og:title" content="Centralita y VoIP — Resnia">
+<meta property="og:description" content="Centralita virtual, IVR, colas y grabaci&oacute;n. Llamadas integradas en tu bandeja.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/phone">
+<link rel="canonical" href="https://{{.Domain}}/phone">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --danger:#f87171;--warning:#fbbf24;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+/* --- Sidebar --- */
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+/* --- Call list panel --- */
+.list-panel{
+  width:22rem;border-right:1px solid var(--line);display:flex;flex-direction:column;
+  flex-shrink:0;background:var(--base);
+}
+.list-header{
+  padding:.875rem 1rem;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);
+}
+.list-header h2{font-size:.875rem;font-weight:600}
+.list-header span{font-size:.75rem;color:var(--ink-faint)}
+.list-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--line);
+}
+.list-tab{
+  flex:1;padding:.5rem;text-align:center;font-size:.75rem;font-weight:500;
+  color:var(--ink-faint);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .12s,border-color .12s;
+}
+.list-tab.active{color:var(--ink);border-bottom-color:var(--green)}
+.list-items{flex:1;overflow-y:auto}
+
+.call-item{
+  display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;
+  cursor:pointer;border-left:3px solid transparent;transition:background .1s;
+}
+.call-item:hover{background:var(--surface)}
+.call-item.active{background:var(--surface);border-left-color:var(--green)}
+.call-item.missed .call-name{color:var(--danger)}
+.call-dir{
+  width:2rem;height:2rem;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.call-dir svg{width:1rem;height:1rem}
+.call-dir.incoming{background:rgba(52,211,153,.12);color:var(--accent)}
+.call-dir.outgoing{background:rgba(96,165,250,.12);color:#60a5fa}
+.call-dir.missed{background:rgba(248,113,113,.12);color:var(--danger)}
+.call-body{flex:1;min-width:0}
+.call-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.call-name{font-size:.8125rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-time{font-size:.6875rem;color:var(--ink-faint);flex-shrink:0}
+.call-bottom{display:flex;align-items:center;gap:.5rem}
+.call-meta{font-size:.75rem;color:var(--ink-faint)}
+.call-duration{font-size:.6875rem;color:var(--ink-faint)}
+
+/* --- Main panel: active call --- */
+.main-panel{flex:1;display:flex;flex-direction:column;background:var(--surface);overflow-y:auto}
+.active-call{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;gap:1rem;
+}
+.call-avatar-lg{
+  width:5rem;height:5rem;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#059669);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;font-weight:700;color:#fff;
+  box-shadow:0 0 0 4px rgba(52,211,153,.2);
+  animation:pulse-ring 2s ease-out infinite;
+}
+@keyframes pulse-ring{
+  0%{box-shadow:0 0 0 4px rgba(52,211,153,.2)}
+  50%{box-shadow:0 0 0 12px rgba(52,211,153,.05)}
+  100%{box-shadow:0 0 0 4px rgba(52,211,153,.2)}
+}
+.call-contact-name{font-size:1.25rem;font-weight:700;margin-top:.25rem}
+.call-company{font-size:.8125rem;color:var(--ink-faint)}
+.call-timer{
+  font-size:2.5rem;font-weight:300;font-variant-numeric:tabular-nums;
+  letter-spacing:.05em;color:var(--accent);
+}
+.call-subtitle{font-size:.8125rem;color:var(--ink-faint)}
+
+.call-actions{
+  display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap;justify-content:center;
+}
+.call-btn{
+  display:flex;flex-direction:column;align-items:center;gap:.375rem;
+  cursor:pointer;border:none;background:none;color:var(--ink-soft);
+  font-size:.6875rem;font-weight:500;transition:color .12s;
+}
+.call-btn:hover{color:var(--ink)}
+.call-btn .btn-circle{
+  width:2.75rem;height:2.75rem;border-radius:50%;
+  background:var(--base);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s,border-color .12s;
+}
+.call-btn:hover .btn-circle{border-color:var(--ink-faint)}
+.call-btn .btn-circle svg{width:1.125rem;height:1.125rem}
+.call-btn.recording .btn-circle{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.4)}
+.call-btn.recording{color:var(--danger)}
+.call-btn.hangup .btn-circle{
+  background:var(--danger);border-color:var(--danger);color:#fff;
+  width:3rem;height:3rem;
+}
+.call-btn.hangup{color:var(--danger)}
+.call-btn.hangup .btn-circle svg{width:1.25rem;height:1.25rem}
+
+.call-notes{
+  width:100%;max-width:28rem;margin-top:1rem;
+}
+.call-notes textarea{
+  width:100%;padding:.625rem .75rem;background:var(--base);border:1px solid var(--line);
+  border-radius:.5rem;color:var(--ink-faint);font-size:.8125rem;font-family:inherit;
+  resize:none;outline:none;height:3.5rem;
+}
+.call-notes textarea::placeholder{color:var(--ink-faint)}
+
+.crm-card{
+  width:100%;max-width:28rem;
+  padding:.75rem 1rem;background:var(--base);border:1px solid var(--line);
+  border-radius:.5rem;display:flex;align-items:center;gap:.75rem;
+}
+.crm-badge{
+  padding:.2rem .5rem;border-radius:9999px;font-size:.625rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;
+  background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);color:var(--warning);
+}
+.crm-info{font-size:.75rem;color:var(--ink-faint)}
+
+/* --- Right panel: PBX config --- */
+.pbx-panel{
+  width:18rem;border-left:1px solid var(--line);padding:1.25rem;
+  flex-shrink:0;overflow-y:auto;background:var(--base);
+}
+.pbx-section{margin-bottom:1.25rem}
+.pbx-section h3{font-size:.8125rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.375rem}
+.pbx-section h3 svg{width:.875rem;height:.875rem;color:var(--accent)}
+.pbx-label{font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:.5rem}
+
+/* IVR tree */
+.ivr-tree{margin-bottom:1rem}
+.ivr-node{
+  position:relative;padding:.5rem .625rem;margin-left:1rem;
+  font-size:.75rem;color:var(--ink-soft);
+  border-left:1px solid var(--line);
+}
+.ivr-node:last-child{border-left-color:transparent}
+.ivr-node::before{
+  content:'';position:absolute;left:-1px;top:0;
+  width:.75rem;height:.875rem;
+  border-left:1px solid var(--line);border-bottom:1px solid var(--line);
+  border-bottom-left-radius:.25rem;
+}
+.ivr-node:last-child::before{border-left:1px solid var(--line)}
+.ivr-root{
+  padding:.5rem .625rem;font-size:.75rem;font-weight:600;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);border-radius:.375rem;
+  margin-bottom:0;
+}
+.ivr-key{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:1.125rem;height:1.125rem;border-radius:.25rem;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.625rem;font-weight:700;color:var(--accent);margin-right:.375rem;
+}
+.ivr-dest{color:var(--ink-faint);font-size:.6875rem}
+.ivr-agents{
+  display:inline-flex;align-items:center;gap:.25rem;
+  margin-left:.25rem;font-size:.625rem;color:var(--ink-faint);
+}
+.ivr-agents svg{width:.625rem;height:.625rem}
+
+/* Schedule & numbers */
+.pbx-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.375rem 0;font-size:.75rem;
+}
+.pbx-row-label{color:var(--ink-faint)}
+.pbx-row-value{color:var(--ink);font-weight:500}
+.pbx-num{
+  padding:.375rem .625rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:.375rem;font-size:.75rem;margin-bottom:.375rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.pbx-num-city{font-size:.625rem;color:var(--ink-faint);margin-left:auto}
+.pbx-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;
+  margin-top:.5rem;
+}
+.pbx-stat{
+  text-align:center;padding:.5rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:.375rem;
+}
+.pbx-stat-val{font-size:.875rem;font-weight:700;color:var(--ink)}
+.pbx-stat-label{font-size:.5625rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em}
+
+/* Responsive */
+@media(max-width:1200px){.pbx-panel{display:none}}
+@media(max-width:900px){
+  .list-panel{width:100%;position:absolute;inset:0;z-index:5;display:flex}
+  .main-panel{position:absolute;inset:0;z-index:6}
+  .sidebar{display:none}
+  .app{position:relative}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </div>
+  <div class="sb-icon active" title="Tel&eacute;fono">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<!-- Call list panel -->
+<div class="list-panel">
+  <div class="list-header">
+    <h2>Llamadas</h2>
+    <span>23 hoy</span>
+  </div>
+  <div class="list-tabs">
+    <div class="list-tab active">Todas</div>
+    <div class="list-tab">Entrantes</div>
+    <div class="list-tab">Salientes</div>
+    <div class="list-tab">Perdidas</div>
+  </div>
+  <div class="list-items">
+
+    <!-- 1. Laura Martinez - Entrante - active -->
+    <div class="call-item active">
+      <div class="call-dir incoming">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">Laura Mart&iacute;nez</span>
+          <span class="call-time">Hace 12 min</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Entrante</span>
+          <span class="call-duration">4m 23s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. +34 612 345 678 - Saliente -->
+    <div class="call-item">
+      <div class="call-dir outgoing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 17 3 13 7 9"/><path d="M21 13h-14a4 4 0 01-4-4V5"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">+34 612 345 678</span>
+          <span class="call-time">Hace 45 min</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Saliente</span>
+          <span class="call-duration">2m 05s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Pedro Sanchez - Perdida -->
+    <div class="call-item missed">
+      <div class="call-dir missed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><polyline points="8 6 18 6 18 16"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">Pedro S&aacute;nchez</span>
+          <span class="call-time">Hace 1h</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Perdida</span>
+          <span class="call-duration">&mdash;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Carmen Vidal - Entrante -->
+    <div class="call-item">
+      <div class="call-dir incoming">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">Carmen Vidal</span>
+          <span class="call-time">Hace 2h</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Entrante</span>
+          <span class="call-duration">8m 12s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Alex Romero - Saliente -->
+    <div class="call-item">
+      <div class="call-dir outgoing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 17 3 13 7 9"/><path d="M21 13h-14a4 4 0 01-4-4V5"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">&Aacute;lex Romero</span>
+          <span class="call-time">Hace 3h</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Saliente</span>
+          <span class="call-duration">1m 30s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Flores del Norte - Entrante -->
+    <div class="call-item">
+      <div class="call-dir incoming">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">Flores del Norte</span>
+          <span class="call-time">Ayer</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Entrante</span>
+          <span class="call-duration">12m 45s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. +34 698 765 432 - Perdida -->
+    <div class="call-item missed">
+      <div class="call-dir missed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><polyline points="8 6 18 6 18 16"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">+34 698 765 432</span>
+          <span class="call-time">Ayer</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Perdida</span>
+          <span class="call-duration">&mdash;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Lucia Martin - Saliente -->
+    <div class="call-item">
+      <div class="call-dir outgoing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 17 3 13 7 9"/><path d="M21 13h-14a4 4 0 01-4-4V5"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">Luc&iacute;a Mart&iacute;n</span>
+          <span class="call-time">Ayer</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Saliente</span>
+          <span class="call-duration">5m 50s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Restaurante Nuria - Entrante -->
+    <div class="call-item">
+      <div class="call-dir incoming">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">Restaurante Nuria</span>
+          <span class="call-time">Hace 2 d&iacute;as</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Entrante</span>
+          <span class="call-duration">3m 15s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. +34 677 123 456 - Saliente -->
+    <div class="call-item">
+      <div class="call-dir outgoing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 17 3 13 7 9"/><path d="M21 13h-14a4 4 0 01-4-4V5"/></svg>
+      </div>
+      <div class="call-body">
+        <div class="call-top">
+          <span class="call-name">+34 677 123 456</span>
+          <span class="call-time">Hace 2 d&iacute;as</span>
+        </div>
+        <div class="call-bottom">
+          <span class="call-meta">Saliente</span>
+          <span class="call-duration">0m 42s</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Main panel: active call -->
+<div class="main-panel">
+  <div class="active-call">
+    <div class="call-avatar-lg">LM</div>
+    <div class="call-contact-name">Laura Mart&iacute;nez</div>
+    <div class="call-company">Flores del Norte</div>
+    <div class="call-timer" id="callTimer">04:23</div>
+    <div class="call-subtitle">Entrante &middot; +34 611 234 567</div>
+
+    <div class="call-actions">
+      <button class="call-btn" id="btnMute">
+        <span class="btn-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </span>
+        Silenciar
+      </button>
+      <button class="call-btn" id="btnHold">
+        <span class="btn-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </span>
+        En espera
+      </button>
+      <button class="call-btn" id="btnTransfer">
+        <span class="btn-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 014-4h12"/></svg>
+        </span>
+        Transferir
+      </button>
+      <button class="call-btn" id="btnKeypad">
+        <span class="btn-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="8" y2="6.01"/><line x1="12" y1="6" x2="12" y2="6.01"/><line x1="16" y1="6" x2="16" y2="6.01"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+        </span>
+        Teclado
+      </button>
+      <button class="call-btn recording" id="btnRecord">
+        <span class="btn-circle">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+        </span>
+        Grabando
+      </button>
+      <button class="call-btn hangup" id="btnHangup">
+        <span class="btn-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 003.41 2.6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.11 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+        </span>
+        Colgar
+      </button>
+    </div>
+
+    <div class="call-notes">
+      <textarea placeholder="Notas de llamada..." disabled>Pregunta por disponibilidad de ramos para evento el 20 dic. Presupuesto aprox 400 EUR.</textarea>
+    </div>
+
+    <div class="crm-card">
+      <span class="crm-badge">VIP</span>
+      <span class="crm-info">7 conversaciones previas &middot; &Uacute;ltima compra: 14 mar 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- Right panel: PBX / Centralita -->
+<div class="pbx-panel">
+  <div class="pbx-section">
+    <h3>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+      Centralita
+    </h3>
+  </div>
+
+  <div class="pbx-section">
+    <div class="pbx-label">IVR</div>
+    <div class="ivr-tree">
+      <div class="ivr-root">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:.75rem;height:.75rem;vertical-align:middle;margin-right:.25rem"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+        &ldquo;Gracias por llamar a [empresa]&rdquo;
+      </div>
+      <div class="ivr-node">
+        <span class="ivr-key">1</span> Ventas
+        <div class="ivr-dest">
+          &rarr; Cola ventas
+          <span class="ivr-agents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            3 agentes
+          </span>
+        </div>
+      </div>
+      <div class="ivr-node">
+        <span class="ivr-key">2</span> Soporte
+        <div class="ivr-dest">
+          &rarr; Cola soporte
+          <span class="ivr-agents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            2 agentes
+          </span>
+        </div>
+      </div>
+      <div class="ivr-node">
+        <span class="ivr-key">3</span> Facturaci&oacute;n
+        <div class="ivr-dest">
+          &rarr; Cola admin
+          <span class="ivr-agents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            1 agente
+          </span>
+        </div>
+      </div>
+      <div class="ivr-node">
+        <span class="ivr-key" style="color:var(--ink-faint);border-color:var(--ink-faint)">&lowast;</span> Sin pulsar
+        <div class="ivr-dest">&rarr; Buz&oacute;n de voz</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pbx-section">
+    <div class="pbx-label">Horario</div>
+    <div class="pbx-row">
+      <span class="pbx-row-label">Lunes - Viernes</span>
+      <span class="pbx-row-value">9:00 &ndash; 18:00</span>
+    </div>
+    <div class="pbx-row">
+      <span class="pbx-row-label">S&aacute;bado - Domingo</span>
+      <span class="pbx-row-value" style="color:var(--ink-faint)">Cerrado</span>
+    </div>
+  </div>
+
+  <div class="pbx-section">
+    <div class="pbx-label">N&uacute;meros</div>
+    <div class="pbx-num">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:.75rem;height:.75rem;flex-shrink:0;color:var(--accent)"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+      +34 93 XXX XX XX
+      <span class="pbx-num-city">Barcelona</span>
+    </div>
+    <div class="pbx-num">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:.75rem;height:.75rem;flex-shrink:0;color:var(--accent)"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+      +34 91 XXX XX XX
+      <span class="pbx-num-city">Madrid</span>
+    </div>
+  </div>
+
+  <div class="pbx-section">
+    <div class="pbx-label">Hoy</div>
+    <div class="pbx-stats">
+      <div class="pbx-stat">
+        <div class="pbx-stat-val">23</div>
+        <div class="pbx-stat-label">Llamadas</div>
+      </div>
+      <div class="pbx-stat">
+        <div class="pbx-stat-val">2:34</div>
+        <div class="pbx-stat-label">Media</div>
+      </div>
+      <div class="pbx-stat">
+        <div class="pbx-stat-val" style="color:var(--accent)">94%</div>
+        <div class="pbx-stat-label">Atendidas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<script>
+(function(){
+  /* Animate call timer */
+  var el=document.getElementById('callTimer');
+  if(!el)return;
+  var sec=4*60+23;
+  setInterval(function(){
+    sec++;
+    var m=Math.floor(sec/60);
+    var s=sec%60;
+    el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  },1000);
+
+  /* Tab switching */
+  document.querySelectorAll('.list-tabs').forEach(function(tabs){
+    tabs.querySelectorAll('.list-tab').forEach(function(tab){
+      tab.addEventListener('click',function(){
+        tabs.querySelectorAll('.list-tab').forEach(function(t){t.classList.remove('active')});
+        tab.classList.add('active');
+      });
+    });
+  });
+
+  /* Toggle mute/hold buttons */
+  ['btnMute','btnHold'].forEach(function(id){
+    var btn=document.getElementById(id);
+    if(!btn)return;
+    btn.addEventListener('click',function(){
+      btn.classList.toggle('recording');
+    });
+  });
+
+  /* Call item selection */
+  document.querySelectorAll('.call-item').forEach(function(item){
+    item.addEventListener('click',function(){
+      document.querySelectorAll('.call-item').forEach(function(i){i.classList.remove('active')});
+      item.classList.add('active');
+    });
+  });
+
+  /* Recording toggle */
+  var rec=document.getElementById('btnRecord');
+  if(rec){
+    rec.addEventListener('click',function(){
+      rec.classList.toggle('recording');
+      var label=rec.querySelector(':scope > :last-child');
+      if(label&&label.nodeType===3){return}
+      var txt=rec.childNodes;
+      for(var i=txt.length-1;i>=0;i--){
+        if(txt[i].nodeType===3){
+          txt[i].textContent=rec.classList.contains('recording')?' Grabando':' Grabar';
+          break;
+        }
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
+{{end}}

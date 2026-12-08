@@ -1,0 +1,690 @@
+{{define "demo-invoicing"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Facturaci&oacute;n y contabilidad &mdash; Resnia</title>
+<meta name="description" content="Presupuestos, facturas, contabilidad y VeriFACTUra. Lleva tus cuentas y cumple la normativa sin salir de Resnia.">
+<meta property="og:title" content="Facturaci&oacute;n y contabilidad &mdash; Resnia">
+<meta property="og:description" content="Presupuestos, facturas, contabilidad y VeriFACTUra. Lleva tus cuentas y cumple la normativa sin salir de Resnia.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/invoicing">
+<link rel="canonical" href="https://{{.Domain}}/invoicing">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23023023'/%3E%3Cg transform='translate(96 96) scale(.88) translate(-96 -96)'%3E%3Cg transform='translate(-8 12)'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z'/%3E%3Ccircle cx='75' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='102.5' cy='59.3' r='7.8' fill='%2359F658'/%3E%3Ccircle cx='130' cy='59.3' r='7.8' fill='%2359F658'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --danger:#f87171;--warning:#fbbf24;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.top-bar{
+  padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);flex-shrink:0;gap:1rem;
+}
+.top-tabs{display:flex;gap:0}
+.top-tab{
+  padding:.4rem .875rem;font-size:.8125rem;font-weight:500;
+  color:var(--ink-faint);cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .12s,border-color .12s;
+}
+.top-tab.active{color:var(--ink);border-bottom-color:var(--green)}
+.top-tab:hover{color:var(--ink-soft)}
+.top-actions{display:flex;align-items:center;gap:.625rem}
+.btn-new{
+  padding:.4rem .875rem;background:var(--accent);color:var(--on-accent);
+  border:none;border-radius:.375rem;font-size:.8125rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;display:inline-flex;align-items:center;gap:.375rem;
+}
+.btn-new:hover{opacity:.85}
+.btn-new svg{width:.875rem;height:.875rem}
+.btn-filter{
+  padding:.4rem .625rem;background:none;border:1px solid var(--line);
+  border-radius:.375rem;color:var(--ink-soft);font-size:.75rem;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.25rem;transition:border-color .12s,color .12s;
+}
+.btn-filter:hover{border-color:var(--ink-soft);color:var(--ink)}
+.btn-filter svg{width:.875rem;height:.875rem}
+
+.content-area{flex:1;display:flex;overflow:hidden}
+.invoice-list{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.summary-row{
+  display:flex;gap:.75rem;padding:1rem 1.25rem;flex-shrink:0;
+}
+.summary-card{
+  flex:1;background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:.75rem 1rem;
+}
+.summary-label{font-size:.6875rem;color:var(--ink-faint);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.summary-value{font-size:1.25rem;font-weight:700;margin-top:.125rem}
+.summary-value.green{color:var(--accent)}
+.summary-value.warning{color:var(--warning)}
+.summary-value.danger{color:var(--danger)}
+.summary-value.accent{color:var(--accent)}
+
+.table-wrap{flex:1;overflow-y:auto;padding:0 1.25rem 1rem}
+table{width:100%;border-collapse:collapse;font-size:.8125rem}
+thead{position:sticky;top:0;z-index:1}
+thead th{
+  text-align:left;padding:.5rem .75rem;font-size:.6875rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);
+  background:var(--base);border-bottom:1px solid var(--line);
+}
+thead th:nth-child(4),thead th:nth-child(6){text-align:right}
+tbody tr{cursor:pointer;transition:background .1s;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--surface)}
+tbody tr.selected{background:var(--surface)}
+td{padding:.625rem .75rem;white-space:nowrap}
+td:nth-child(4),td:nth-child(6){text-align:right}
+.td-num{font-weight:600;color:var(--ink-soft);font-size:.75rem;font-family:monospace,monospace}
+.td-amount{font-weight:600;font-variant-numeric:tabular-nums}
+.badge{
+  display:inline-flex;align-items:center;gap:.25rem;
+  padding:.125rem .5rem;border-radius:9999px;font-size:.6875rem;font-weight:600;
+}
+.badge-paid{background:rgba(52,211,153,.15);color:var(--accent)}
+.badge-pending{background:rgba(251,191,36,.15);color:var(--warning)}
+.badge-overdue{background:rgba(248,113,113,.15);color:var(--danger)}
+.td-date{color:var(--ink-faint);font-size:.75rem}
+.td-actions{display:flex;gap:.375rem}
+.td-actions button{
+  background:none;border:none;color:var(--ink-faint);cursor:pointer;
+  padding:.2rem;border-radius:.25rem;transition:color .12s,background .12s;
+  display:flex;align-items:center;justify-content:center;
+}
+.td-actions button:hover{color:var(--ink);background:var(--surface)}
+.td-actions button svg{width:.875rem;height:.875rem}
+
+.detail-panel{
+  width:20rem;border-left:1px solid var(--line);flex-shrink:0;overflow-y:auto;
+  background:var(--base);display:none;flex-direction:column;
+}
+.detail-panel.open{display:flex}
+.detail-header{
+  padding:1rem 1.25rem;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.detail-header-left h3{font-size:.9375rem;font-weight:700}
+.detail-header-left .detail-num{font-size:.75rem;color:var(--ink-faint);font-family:monospace,monospace}
+.detail-close{
+  background:none;border:none;color:var(--ink-faint);cursor:pointer;
+  padding:.25rem;border-radius:.25rem;transition:color .12s;
+}
+.detail-close:hover{color:var(--ink)}
+.detail-close svg{width:1rem;height:1rem}
+.detail-body{padding:1rem 1.25rem;flex:1;overflow-y:auto}
+.detail-section{margin-bottom:1.25rem}
+.detail-section h4{
+  font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-faint);margin-bottom:.5rem;
+}
+.detail-field{margin-bottom:.375rem}
+.detail-label{font-size:.6875rem;color:var(--ink-faint)}
+.detail-value{font-size:.8125rem;font-weight:500}
+.detail-lines{width:100%;border-collapse:collapse;margin-bottom:.75rem}
+.detail-lines th{
+  text-align:left;font-size:.625rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--ink-faint);padding:.375rem 0;
+  border-bottom:1px solid var(--line);
+}
+.detail-lines th:last-child{text-align:right}
+.detail-lines td{padding:.375rem 0;font-size:.8125rem;border-bottom:1px solid var(--line)}
+.detail-lines td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.detail-totals{display:flex;flex-direction:column;gap:.25rem;margin-bottom:1rem}
+.detail-total-row{display:flex;justify-content:space-between;font-size:.8125rem}
+.detail-total-row.final{font-weight:700;font-size:.9375rem;padding-top:.375rem;border-top:1px solid var(--line)}
+.verifactura{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.375rem .625rem;border-radius:.375rem;font-size:.6875rem;font-weight:600;
+  background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);color:var(--accent);
+  margin-bottom:1rem;
+}
+.verifactura svg{width:.875rem;height:.875rem}
+.detail-actions{display:flex;flex-direction:column;gap:.5rem}
+.detail-btn{
+  padding:.5rem .75rem;border-radius:.375rem;font-size:.8125rem;font-weight:600;
+  cursor:pointer;text-align:center;border:none;transition:opacity .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:.375rem;
+}
+.detail-btn svg{width:.875rem;height:.875rem}
+.detail-btn.primary{background:var(--accent);color:var(--on-accent)}
+.detail-btn.secondary{background:none;border:1px solid var(--line);color:var(--ink-soft)}
+.detail-btn:hover{opacity:.85}
+
+@media(max-width:1024px){.detail-panel{display:none!important}}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .summary-row{flex-wrap:wrap}
+  .summary-card{min-width:calc(50% - .75rem)}
+}
+
+.accounting-view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.accounting-view.active{display:flex}
+.invoice-list.hidden{display:none}
+
+.acct-section{padding:0 1.25rem 1rem}
+.acct-section h3{font-size:.8125rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.625rem}
+.acct-table-wrap{overflow-x:auto}
+.acct-table{width:100%;border-collapse:collapse;font-size:.8125rem}
+.acct-table thead th{
+  text-align:left;padding:.5rem .75rem;font-size:.6875rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);
+  background:var(--base);border-bottom:1px solid var(--line);
+}
+.acct-table thead th:nth-child(n+4){text-align:right}
+.acct-table tbody tr{border-bottom:1px solid var(--line)}
+.acct-table tbody tr:hover{background:var(--surface)}
+.acct-table td{padding:.625rem .75rem;white-space:nowrap}
+.acct-table td:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}
+.acct-table .type-ingreso{color:var(--accent);font-weight:600;font-size:.6875rem}
+.acct-table .type-gasto{color:var(--danger);font-weight:600;font-size:.6875rem}
+
+.modelo-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:.5rem;
+  padding:1rem 1.25rem;margin:0 1.25rem 1rem;
+}
+.modelo-card h3{font-size:.875rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.modelo-card h3 svg{width:1rem;height:1rem;color:var(--accent)}
+.modelo-row{display:flex;justify-content:space-between;padding:.375rem 0;font-size:.8125rem;border-bottom:1px solid var(--line)}
+.modelo-row:last-child{border-bottom:none}
+.modelo-row.final{font-weight:700;font-size:.9375rem;padding-top:.5rem;border-top:2px solid var(--line);border-bottom:none}
+.modelo-row .val{font-variant-numeric:tabular-nums;font-weight:600}
+.modelo-row .val.green{color:var(--accent)}
+.modelo-row .val.danger{color:var(--danger)}
+
+.acct-note{
+  font-size:.75rem;color:var(--ink-faint);font-style:italic;
+  padding:0 1.25rem 1rem;
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </div>
+  <div class="sb-icon active" title="Facturaci&oacute;n">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<div class="main">
+  <div class="top-bar">
+    <div class="top-tabs">
+      <div class="top-tab active" data-view="invoices">Facturas</div>
+      <div class="top-tab" data-view="invoices">Presupuestos</div>
+      <div class="top-tab" data-view="invoices">Recurrentes</div>
+      <div class="top-tab" data-view="accounting">Contabilidad</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-filter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filtrar
+      </button>
+      <button class="btn-new">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva factura
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="invoice-list">
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="summary-label">Facturado</div>
+          <div class="summary-value green">24.680&euro;</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Pendiente</div>
+          <div class="summary-value warning">4.230&euro;</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Vencido</div>
+          <div class="summary-value danger">890&euro;</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Cobrado este mes</div>
+          <div class="summary-value accent">8.450&euro;</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N&ordm;</th>
+              <th>Cliente</th>
+              <th>Concepto</th>
+              <th>Importe</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="invoice-body">
+            <tr data-idx="0">
+              <td class="td-num">FAC-2026-089</td>
+              <td>Laura Mart&iacute;nez</td>
+              <td>Pedido #4821</td>
+              <td class="td-amount">1.240,00&euro;</td>
+              <td><span class="badge badge-paid">Pagada &#10003;</span></td>
+              <td class="td-date">05/12/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="1">
+              <td class="td-num">FAC-2026-088</td>
+              <td>Diego Torres</td>
+              <td>Consultor&iacute;a Q4</td>
+              <td class="td-amount">3.600,00&euro;</td>
+              <td><span class="badge badge-pending">Pendiente</span></td>
+              <td class="td-date">02/12/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="2">
+              <td class="td-num">FAC-2026-087</td>
+              <td>Carlos Ruiz</td>
+              <td>Lote materiales</td>
+              <td class="td-amount">890,00&euro;</td>
+              <td><span class="badge badge-overdue">Vencida &#9888;</span></td>
+              <td class="td-date">20/11/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="3">
+              <td class="td-num">FAC-2026-086</td>
+              <td>Ana L&oacute;pez</td>
+              <td>Servicio mensual</td>
+              <td class="td-amount">450,00&euro;</td>
+              <td><span class="badge badge-paid">Pagada &#10003;</span></td>
+              <td class="td-date">15/11/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="4">
+              <td class="td-num">FAC-2026-085</td>
+              <td>Sof&iacute;a Navarro</td>
+              <td>Dise&ntilde;o web</td>
+              <td class="td-amount">2.800,00&euro;</td>
+              <td><span class="badge badge-paid">Pagada &#10003;</span></td>
+              <td class="td-date">10/11/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="5">
+              <td class="td-num">FAC-2026-084</td>
+              <td>Miguel Fern&aacute;ndez</td>
+              <td>Asesor&iacute;a legal</td>
+              <td class="td-amount">1.200,00&euro;</td>
+              <td><span class="badge badge-pending">Pendiente</span></td>
+              <td class="td-date">05/11/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="6">
+              <td class="td-num">FAC-2026-083</td>
+              <td>Javier Moreno</td>
+              <td>Importaci&oacute;n Q3</td>
+              <td class="td-amount">5.400,00&euro;</td>
+              <td><span class="badge badge-paid">Pagada &#10003;</span></td>
+              <td class="td-date">28/10/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+            <tr data-idx="7">
+              <td class="td-num">FAC-2026-082</td>
+              <td>Paula Garc&iacute;a</td>
+              <td>Fotograf&iacute;a evento</td>
+              <td class="td-amount">680,00&euro;</td>
+              <td><span class="badge badge-paid">Pagada &#10003;</span></td>
+              <td class="td-date">20/10/2026</td>
+              <td class="td-actions">
+                <button title="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button title="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="accounting-view" id="accounting-view">
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="summary-label">Ingresos Q4</div>
+          <div class="summary-value green">16.360,00&euro;</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Gastos Q4</div>
+          <div class="summary-value danger">5.842,00&euro;</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Resultado Q4</div>
+          <div class="summary-value accent">10.518,00&euro;</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">IVA a liquidar</div>
+          <div class="summary-value warning">2.208,78&euro;</div>
+        </div>
+      </div>
+
+      <div class="acct-section">
+        <h3>Libro de ingresos y gastos</h3>
+        <div class="acct-table-wrap">
+          <table class="acct-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th>Tipo</th>
+                <th>Base</th>
+                <th>IVA</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-date">05/12/2026</td>
+                <td>Pedido #4821 &mdash; Laura Mart&iacute;nez</td>
+                <td><span class="type-ingreso">Ingreso</span></td>
+                <td>1.024,79&euro;</td>
+                <td>215,21&euro;</td>
+                <td class="td-amount">1.240,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">03/12/2026</td>
+                <td>Alquiler oficina diciembre</td>
+                <td><span class="type-gasto">Gasto</span></td>
+                <td>743,80&euro;</td>
+                <td>156,20&euro;</td>
+                <td class="td-amount">900,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">02/12/2026</td>
+                <td>Consultor&iacute;a Q4 &mdash; Diego Torres</td>
+                <td><span class="type-ingreso">Ingreso</span></td>
+                <td>2.975,21&euro;</td>
+                <td>624,79&euro;</td>
+                <td class="td-amount">3.600,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">28/11/2026</td>
+                <td>Licencia software anual</td>
+                <td><span class="type-gasto">Gasto</span></td>
+                <td>371,90&euro;</td>
+                <td>78,10&euro;</td>
+                <td class="td-amount">450,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">20/11/2026</td>
+                <td>Lote materiales &mdash; Carlos Ruiz</td>
+                <td><span class="type-ingreso">Ingreso</span></td>
+                <td>735,54&euro;</td>
+                <td>154,46&euro;</td>
+                <td class="td-amount">890,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">15/11/2026</td>
+                <td>Servicio mensual &mdash; Ana L&oacute;pez</td>
+                <td><span class="type-ingreso">Ingreso</span></td>
+                <td>371,90&euro;</td>
+                <td>78,10&euro;</td>
+                <td class="td-amount">450,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">10/11/2026</td>
+                <td>Material oficina y papeler&iacute;a</td>
+                <td><span class="type-gasto">Gasto</span></td>
+                <td>152,89&euro;</td>
+                <td>32,11&euro;</td>
+                <td class="td-amount">185,00&euro;</td>
+              </tr>
+              <tr>
+                <td class="td-date">01/11/2026</td>
+                <td>Seguros responsabilidad civil</td>
+                <td><span class="type-gasto">Gasto</span></td>
+                <td>289,26&euro;</td>
+                <td>60,74&euro;</td>
+                <td class="td-amount">350,00&euro;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modelo-card">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Modelo 303 &mdash; Q4 2026
+        </h3>
+        <div class="modelo-row"><span>Base imponible (ingresos)</span><span class="val">5.107,44&euro;</span></div>
+        <div class="modelo-row"><span>IVA repercutido (21%)</span><span class="val">1.072,56&euro;</span></div>
+        <div class="modelo-row"><span>IVA soportado (gastos)</span><span class="val">327,15&euro;</span></div>
+        <div class="modelo-row final"><span>Resultado: a ingresar</span><span class="val danger">745,41&euro;</span></div>
+      </div>
+
+      <div class="acct-note">Generado autom&aacute;ticamente desde tus facturas y gastos</div>
+    </div>
+
+    <div class="detail-panel" id="detail-panel">
+      <div class="detail-header">
+        <div class="detail-header-left">
+          <div class="detail-num" id="detail-num"></div>
+          <h3 id="detail-client"></h3>
+        </div>
+        <button class="detail-close" onclick="closeDetail()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="detail-body">
+        <div class="detail-section">
+          <div style="margin-bottom:.75rem" id="detail-badge-wrap"></div>
+          <h4>Cliente</h4>
+          <div class="detail-field"><div class="detail-label">Nombre</div><div class="detail-value" id="detail-name"></div></div>
+          <div class="detail-field"><div class="detail-label">NIF</div><div class="detail-value" id="detail-nif"></div></div>
+          <div class="detail-field"><div class="detail-label">Email</div><div class="detail-value" id="detail-email"></div></div>
+        </div>
+        <div class="detail-section">
+          <h4>L&iacute;neas</h4>
+          <table class="detail-lines">
+            <thead><tr><th>Concepto</th><th>Uds.</th><th>Importe</th></tr></thead>
+            <tbody id="detail-lines"></tbody>
+          </table>
+          <div class="detail-totals" id="detail-totals"></div>
+        </div>
+        <div class="detail-section">
+          <div class="verifactura" id="detail-vf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            VeriFACTUra
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="detail-btn secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar PDF
+          </button>
+          <button class="detail-btn secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Enviar
+          </button>
+          <button class="detail-btn primary" id="detail-pay-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Marcar cobrada
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var invoices=[
+{num:"FAC-2026-089",client:"Laura Martínez",nif:"12345678A",email:"laura@example.com",concept:"Pedido #4821",amount:1240,status:"paid",date:"05/12/2026",lines:[{c:"Suministro material A",u:2,p:450},{c:"Suministro material B",u:1,p:340}]},
+{num:"FAC-2026-088",client:"Diego Torres",nif:"87654321B",email:"diego@example.com",concept:"Consultoría Q4",amount:3600,status:"pending",date:"02/12/2026",lines:[{c:"Consultoría estrategia",u:1,p:2400},{c:"Análisis mercado",u:1,p:1200}]},
+{num:"FAC-2026-087",client:"Carlos Ruiz",nif:"11223344C",email:"carlos@example.com",concept:"Lote materiales",amount:890,status:"overdue",date:"20/11/2026",lines:[{c:"Materiales construcción",u:1,p:650},{c:"Transporte",u:1,p:85.95}]},
+{num:"FAC-2026-086",client:"Ana López",nif:"55667788D",email:"ana@example.com",concept:"Servicio mensual",amount:450,status:"paid",date:"15/11/2026",lines:[{c:"Mantenimiento nov.",u:1,p:371.9}]},
+{num:"FAC-2026-085",client:"Sofía Navarro",nif:"99887766E",email:"sofia@example.com",concept:"Diseño web",amount:2800,status:"paid",date:"10/11/2026",lines:[{c:"Diseño UI/UX",u:1,p:1600},{c:"Desarrollo front-end",u:1,p:714.05}]},
+{num:"FAC-2026-084",client:"Miguel Fernández",nif:"44332211F",email:"miguel@example.com",concept:"Asesoría legal",amount:1200,status:"pending",date:"05/11/2026",lines:[{c:"Asesoría mercantil",u:1,p:600},{c:"Revisión contratos",u:2,p:195.87}]},
+{num:"FAC-2026-083",client:"Javier Moreno",nif:"66778899G",email:"javier@example.com",concept:"Importación Q3",amount:5400,status:"paid",date:"28/10/2026",lines:[{c:"Logística internacional",u:1,p:3200},{c:"Despacho aduanas",u:1,p:1264.46}]},
+{num:"FAC-2026-082",client:"Paula García",nif:"22334455H",email:"paula@example.com",concept:"Fotografía evento",amount:680,status:"paid",date:"20/10/2026",lines:[{c:"Sesión fotográfica",u:1,p:400},{c:"Edición y retoque",u:1,p:162.15}]}
+];
+
+function fmt(n){return n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"€"}
+
+function openDetail(idx){
+  var inv=invoices[idx];if(!inv)return;
+  var p=document.getElementById("detail-panel");
+  p.classList.add("open");
+  document.getElementById("detail-num").textContent=inv.num;
+  document.getElementById("detail-client").textContent=inv.client;
+  document.getElementById("detail-name").textContent=inv.client;
+  document.getElementById("detail-nif").textContent=inv.nif;
+  document.getElementById("detail-email").textContent=inv.email;
+  var bw=document.getElementById("detail-badge-wrap");
+  if(inv.status==="paid")bw.innerHTML='<span class="badge badge-paid">Pagada &#10003;</span>';
+  else if(inv.status==="pending")bw.innerHTML='<span class="badge badge-pending">Pendiente</span>';
+  else bw.innerHTML='<span class="badge badge-overdue">Vencida &#9888;</span>';
+  var lb=document.getElementById("detail-lines");lb.innerHTML="";
+  var sub=0;
+  for(var i=0;i<inv.lines.length;i++){
+    var l=inv.lines[i];var lineTotal=l.u*l.p;sub+=lineTotal;
+    lb.innerHTML+="<tr><td>"+l.c+"</td><td>"+l.u+"</td><td>"+fmt(lineTotal)+"</td></tr>";
+  }
+  var iva=sub*0.21;var total=sub+iva;
+  document.getElementById("detail-totals").innerHTML=
+    '<div class="detail-total-row"><span>Subtotal</span><span>'+fmt(sub)+'</span></div>'+
+    '<div class="detail-total-row"><span>IVA 21%</span><span>'+fmt(iva)+'</span></div>'+
+    '<div class="detail-total-row final"><span>Total</span><span>'+fmt(total)+'</span></div>';
+  var pb=document.getElementById("detail-pay-btn");
+  pb.style.display=inv.status==="paid"?"none":"inline-flex";
+  document.querySelectorAll("#invoice-body tr").forEach(function(r){r.classList.remove("selected")});
+  var row=document.querySelector('#invoice-body tr[data-idx="'+idx+'"]');
+  if(row)row.classList.add("selected");
+}
+
+function closeDetail(){
+  document.getElementById("detail-panel").classList.remove("open");
+  document.querySelectorAll("#invoice-body tr").forEach(function(r){r.classList.remove("selected")});
+}
+
+document.querySelectorAll("#invoice-body tr").forEach(function(row){
+  row.addEventListener("click",function(){openDetail(parseInt(this.getAttribute("data-idx")))});
+});
+
+document.querySelectorAll(".top-tab").forEach(function(tab){
+  tab.addEventListener("click",function(){
+    document.querySelectorAll(".top-tab").forEach(function(t){t.classList.remove("active")});
+    this.classList.add("active");
+    var view=this.getAttribute("data-view");
+    var invoiceList=document.querySelector(".invoice-list");
+    var acctView=document.getElementById("accounting-view");
+    var detailPanel=document.getElementById("detail-panel");
+    var topActions=document.querySelector(".top-actions");
+    if(view==="accounting"){
+      invoiceList.classList.add("hidden");
+      acctView.classList.add("active");
+      detailPanel.classList.remove("open");
+      topActions.style.display="none";
+    }else{
+      invoiceList.classList.remove("hidden");
+      acctView.classList.remove("active");
+      topActions.style.display="";
+    }
+  });
+});
+
+openDetail(0);
+</script>
+</body>
+</html>
+{{end}}
