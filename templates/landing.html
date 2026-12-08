@@ -227,6 +227,7 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:.875rem 1.5rem;display:flex
   background:#59F658;color:#023023;
   font-size:.6875rem;font-weight:600;border:none;
 }
+.mockup-conv-ch{display:none;font-size:.5625rem;color:var(--ink-faint);font-weight:500}
 .channels{padding:0 0 4rem;text-align:center}
 .channels p{font-size:.8125rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:1.25rem}
 .channel-strip{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;align-items:center}
@@ -347,8 +348,10 @@ footer{
   .footer-brand{grid-column:1/-1}
   .footer-bottom{flex-direction:column;gap:.5rem;text-align:center}
   .channel-strip{gap:.75rem}
-  .mockup-sidebar{display:none}
-  .mockup-body{min-height:14rem}
+  .mockup-sidebar{display:flex;width:100%;border-right:none}
+  .mockup-main{display:none}
+  .mockup-conv-ch{display:inline}
+  .mockup-body{min-height:auto}
 }
 @media(max-width:480px){
   .hero-actions{flex-direction:column;align-items:center}
@@ -398,7 +401,7 @@ footer{
         <div class="mockup-conv active">
           <div class="mockup-conv-avatar" style="background:#25D366">W</div>
           <div class="mockup-conv-body">
-            <div class="mockup-conv-name">Laura Mart&iacute;nez</div>
+            <div class="mockup-conv-name">Laura Mart&iacute;nez <span class="mockup-conv-ch">&middot; WhatsApp</span></div>
             <div class="mockup-conv-msg">Hola, quer&iacute;a consultar sobre el ped...</div>
           </div>
           <div class="mockup-conv-meta">
@@ -409,7 +412,7 @@ footer{
         <div class="mockup-conv">
           <div class="mockup-conv-avatar" style="background:#34d399">@</div>
           <div class="mockup-conv-body">
-            <div class="mockup-conv-name">Carlos Rivera</div>
+            <div class="mockup-conv-name">Carlos Rivera <span class="mockup-conv-ch">&middot; Email</span></div>
             <div class="mockup-conv-msg">Adjunto la factura actualizada...</div>
           </div>
           <div class="mockup-conv-meta"><span class="mockup-conv-time">09:15</span></div>
@@ -417,7 +420,7 @@ footer{
         <div class="mockup-conv">
           <div class="mockup-conv-avatar" style="background:#E1306C">I</div>
           <div class="mockup-conv-body">
-            <div class="mockup-conv-name">Marta G&oacute;mez</div>
+            <div class="mockup-conv-name">Marta G&oacute;mez <span class="mockup-conv-ch">&middot; Instagram</span></div>
             <div class="mockup-conv-msg">Me interesa el plan Enterprise...</div>
           </div>
           <div class="mockup-conv-meta">
