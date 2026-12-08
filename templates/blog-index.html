@@ -1,0 +1,15 @@
+{{define "content"}}
+<h1>Blog</h1>
+<ul class="post-list">
+{{range .Posts}}
+<li>
+<h2><a href="/blog/{{.Slug}}">{{.Title}}</a></h2>
+<span class="post-meta">{{.Date.Format "January 2, 2006"}}</span>
+<p>{{.Description}}</p>
+</li>
+{{else}}
+<li><p>No posts yet.</p></li>
+{{end}}
+</ul>
+{{end}}
+{{template "base" .}}
