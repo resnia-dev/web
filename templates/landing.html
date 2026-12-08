@@ -54,7 +54,8 @@
   --on-accent:#ffffff;
   color-scheme:dark;
 }
-html{font-size:16px;-webkit-text-size-adjust:100%}
+html{font-size:16px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{
   background:var(--base);
   color:var(--ink);
@@ -66,7 +67,7 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .container{max-width:64rem;margin:0 auto;padding:0 1.5rem}
 nav{border-bottom:1px solid rgba(255,255,255,.08);background:#0f141b;color:#fff}
-.landing-nav{background:transparent;border-bottom:none}
+.landing-nav{background:transparent;border-bottom:none;position:absolute;top:0;left:0;right:0;z-index:10}
 nav .logo{color:#fff!important}
 nav .logo svg{width:auto;height:2.5rem;margin-left:-1.25rem}
 nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
@@ -114,7 +115,7 @@ nav .nav-inner{max-width:64rem;margin:0 auto;padding:1rem 1.5rem;display:flex;al
 .btn:hover{opacity:.9;text-decoration:none}
 .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
 .btn-ghost:hover{color:var(--ink);border-color:var(--ink-soft)}
-.hero{padding:4.5rem 0 3rem;text-align:center;position:relative;overflow:hidden}
+.hero{padding:7.5rem 0 3rem;text-align:center;position:relative;overflow:hidden}
 .hero::before{
   content:'';position:absolute;inset:-50%;
   background:
