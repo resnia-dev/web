@@ -42,8 +42,12 @@ jobs:
           username: resnia
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
+            sudo systemctl stop resnia-web || true
+            sleep 1
+            sudo fuser -k 3002/tcp 2>/dev/null || true
+            sleep 1
             sudo mv /tmp/web /opt/resnia-web/web
             sudo chmod 755 /opt/resnia-web/web
-            sudo systemctl restart resnia-web
+            sudo systemctl start resnia-web
             sleep 2
             curl -sf http://localhost:3002/health || exit 1
