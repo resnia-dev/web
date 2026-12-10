@@ -1,0 +1,449 @@
+{{define "demo-timetracking"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f141b">
+<title>Fichajes &mdash; Resnia</title>
+<meta name="description" content="Control horario autom&aacute;tico para tu equipo. Registro de entrada, salida y pausas.">
+<meta property="og:title" content="Fichajes &mdash; Resnia">
+<meta property="og:description" content="Control horario autom&aacute;tico para tu equipo. Registro de entrada, salida y pausas.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{{.Domain}}/timetracking">
+<link rel="canonical" href="https://{{.Domain}}/timetracking">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --base:#0f141b;--surface:#181f29;--line:#2b333f;
+  --ink:#e9edf3;--ink-soft:#a8b2c0;--ink-faint:#6a7482;
+  --accent:#34d399;--green:#59F658;--on-accent:#023023;
+  --danger:#f87171;--warning:#fbbf24;
+}
+html{font-size:16px}
+body{background:var(--base);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+.demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:1rem;
+  padding:.5rem 1rem;background:#059669;color:#fff;font-size:.8125rem;font-weight:500;
+  flex-shrink:0;
+}
+.demo-banner a{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.3rem .875rem;background:#fff;color:#059669;
+  font-size:.75rem;font-weight:600;border-radius:.375rem;
+  text-decoration:none;transition:opacity .15s;
+}
+.demo-banner a:hover{opacity:.9}
+
+.app{display:flex;flex:1;overflow:hidden}
+
+.sidebar{
+  width:3.5rem;background:var(--base);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:.75rem 0;gap:.25rem;
+  flex-shrink:0;
+}
+.sb-icon{
+  width:2.25rem;height:2.25rem;border-radius:.5rem;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);cursor:pointer;transition:background .12s,color .12s;
+  position:relative;
+}
+.sb-icon:hover,.sb-icon.active{background:var(--surface);color:var(--ink)}
+.sb-icon.active::before{
+  content:'';position:absolute;left:-.25rem;top:50%;transform:translateY(-50%);
+  width:3px;height:1.25rem;background:var(--green);border-radius:0 2px 2px 0;
+}
+.sb-icon svg{width:1.125rem;height:1.125rem}
+.sb-spacer{flex:1}
+.sb-avatar{
+  width:2rem;height:2rem;border-radius:50%;background:var(--green);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+  cursor:pointer;
+}
+
+.tt-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.tt-toolbar{
+  padding:.75rem 1.25rem;display:flex;align-items:center;gap:.75rem;
+  border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.tt-title{font-size:1.125rem;font-weight:700;white-space:nowrap}
+.tt-spacer{flex:1}
+.tt-date-range{
+  display:flex;align-items:center;gap:.5rem;
+  font-size:.8125rem;color:var(--ink-soft);font-weight:500;
+}
+.tt-date-range svg{width:1rem;height:1rem;color:var(--ink-faint)}
+.tt-export{
+  padding:.35rem .875rem;border-radius:.375rem;border:1px solid var(--line);
+  background:none;color:var(--ink-soft);font-size:.75rem;font-weight:600;
+  cursor:pointer;transition:border-color .12s,color .12s;
+  display:flex;align-items:center;gap:.375rem;
+}
+.tt-export:hover{border-color:var(--ink-soft);color:var(--ink)}
+.tt-export svg{width:.875rem;height:.875rem}
+
+.tt-content{flex:1;overflow-y:auto;padding:1.25rem}
+
+.clock-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:.75rem;
+  padding:1.5rem 2rem;display:flex;align-items:center;justify-content:center;
+  gap:2rem;margin-bottom:1.25rem;flex-wrap:wrap;
+}
+.clock-status{text-align:center}
+.clock-label{font-size:.8125rem;color:var(--ink-soft);margin-bottom:.25rem}
+.clock-timer{font-size:2rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.clock-btn{
+  padding:.625rem 1.75rem;border-radius:.5rem;border:none;
+  font-size:.875rem;font-weight:700;cursor:pointer;transition:opacity .15s;
+  display:flex;align-items:center;gap:.5rem;
+}
+.clock-btn:hover{opacity:.85}
+.clock-btn.out{background:var(--danger);color:#fff}
+.clock-btn.pause{background:var(--warning);color:#1a1a1a}
+.clock-dot{
+  width:.5rem;height:.5rem;border-radius:50%;background:currentColor;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.week-chart{
+  background:var(--surface);border:1px solid var(--line);border-radius:.75rem;
+  padding:1.25rem 1.5rem;margin-bottom:1.25rem;
+}
+.week-chart-title{font-size:.8125rem;font-weight:600;color:var(--ink-soft);margin-bottom:1rem}
+.week-bars{display:flex;align-items:flex-end;gap:0;height:7rem;padding-bottom:1.75rem;position:relative}
+.week-col{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:.375rem;
+  position:relative;height:100%;justify-content:flex-end;
+}
+.week-bar{
+  width:60%;max-width:2.5rem;border-radius:.375rem .375rem 0 0;
+  background:var(--accent);opacity:.7;transition:opacity .15s;min-height:2px;
+}
+.week-col:hover .week-bar{opacity:1}
+.week-col.today .week-bar{background:var(--green);opacity:1}
+.week-col.today .week-day{color:var(--green);font-weight:700}
+.week-day{
+  font-size:.6875rem;color:var(--ink-faint);font-weight:500;
+  position:absolute;bottom:0;
+}
+.week-hours{
+  font-size:.625rem;color:var(--ink-soft);font-weight:500;
+  position:absolute;bottom:.875rem;white-space:nowrap;
+}
+.week-target{
+  position:absolute;left:0;right:0;border-top:1px dashed var(--ink-faint);
+  opacity:.3;
+}
+.week-target-label{
+  position:absolute;right:.25rem;top:-.625rem;font-size:.5625rem;
+  color:var(--ink-faint);
+}
+
+.team-section{
+  background:var(--surface);border:1px solid var(--line);border-radius:.75rem;
+  overflow:hidden;
+}
+.team-header{
+  padding:.75rem 1.25rem;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:.5rem;
+}
+.team-header h3{font-size:.8125rem;font-weight:600;color:var(--ink-soft)}
+.team-header .badge{
+  font-size:.625rem;font-weight:700;padding:.125rem .5rem;
+  border-radius:1rem;background:rgba(52,211,153,.15);color:var(--accent);
+}
+.team-table{width:100%;border-collapse:collapse}
+.team-table th{
+  padding:.5rem 1rem;text-align:left;font-size:.6875rem;font-weight:600;
+  color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.team-table td{
+  padding:.625rem 1rem;font-size:.8125rem;border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+.team-table tr:last-child td{border-bottom:none}
+.team-table tr:hover td{background:rgba(255,255,255,.02)}
+
+.agent-cell{display:flex;align-items:center;gap:.625rem}
+.agent-avatar{
+  width:1.75rem;height:1.75rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.625rem;font-weight:700;flex-shrink:0;
+}
+.agent-name{font-weight:600}
+
+.status-badge{
+  display:inline-flex;align-items:center;gap:.375rem;
+  padding:.1875rem .625rem;border-radius:1rem;font-size:.75rem;font-weight:500;
+}
+.status-badge .dot{width:.4375rem;height:.4375rem;border-radius:50%}
+.status-working{background:rgba(52,211,153,.12);color:var(--accent)}
+.status-working .dot{background:var(--accent)}
+.status-break{background:rgba(251,191,36,.12);color:var(--warning)}
+.status-break .dot{background:var(--warning)}
+.status-offline{background:rgba(106,116,130,.12);color:var(--ink-faint)}
+.status-offline .dot{background:var(--ink-faint)}
+
+.td-muted{color:var(--ink-faint)}
+.td-accent{color:var(--accent);font-weight:600}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .tt-toolbar{padding:.5rem .75rem;flex-wrap:wrap}
+  .tt-title{font-size:.9375rem}
+  .tt-content{padding:.75rem}
+  .clock-card{padding:1rem;gap:1rem}
+  .clock-timer{font-size:1.5rem}
+  .team-table th,.team-table td{padding:.5rem .625rem;font-size:.75rem}
+  .week-bars{height:5rem}
+}
+@media(max-width:640px){
+  .team-table .hide-mobile{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>Demo interactiva con datos ficticios</span>
+  <a href="https://app.{{.Domain}}/signup">Empezar gratis &rarr;</a>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <a href="https://{{.Domain}}" style="color:var(--green);text-decoration:none;margin-bottom:.5rem">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="28" height="28"><rect width="192" height="192" fill="none"/><g transform="translate(96 96) scale(.88) translate(-96 -96)"><g transform="translate(-8 12)"><path fill="currentColor" fill-rule="evenodd" d="M24 155.8V25.5C24 13.2 32.2 6 44.8 6h83.8c33.2 0 55.3 21.5 55.4 51.1.3 27.5-17.5 48-44.7 54.8l31.4 45.6c1.9 2.9.5 4.5-2.5 4.5h-26.1L106.3 112H73.1l-43.6 47c-1.7 1.8-5.5 1-5.5-3.2zM50 28h79.2c19 0 31.8 13.1 31.8 30.8 0 18.5-12.3 31.2-30.7 31.2H69.3c-2.1 0-3.4.8-4.8 2.4L44 114.2V34.2c0-3.8 2-6.2 6-6.2z"/><circle cx="75" cy="59.3" r="7.8" fill="#59F658"/><circle cx="102.5" cy="59.3" r="7.8" fill="#59F658"/><circle cx="130" cy="59.3" r="7.8" fill="#59F658"/></g></g></svg>
+  </a>
+  <div class="sb-icon" title="Conversaciones">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div class="sb-icon" title="Contactos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="sb-icon" title="Calendario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+  </div>
+  <div class="sb-icon active" title="Fichajes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+  </div>
+  <div class="sb-icon" title="Analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </div>
+  <div class="sb-spacer"></div>
+  <div class="sb-icon" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+  <div class="sb-avatar">MP</div>
+</aside>
+
+<div class="tt-main">
+  <div class="tt-toolbar">
+    <h1 class="tt-title">Fichajes</h1>
+    <div class="tt-date-range">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Semana del 7 &mdash; 13 dic 2026
+    </div>
+    <div class="tt-spacer"></div>
+    <button class="tt-export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+      Exportar
+    </button>
+  </div>
+
+  <div class="tt-content">
+
+    <div class="clock-card">
+      <div class="clock-status">
+        <div class="clock-label">Trabajando desde las 09:12</div>
+        <div class="clock-timer" id="liveTimer">3h 47m</div>
+      </div>
+      <button class="clock-btn out" id="clockOutBtn">
+        <div class="clock-dot"></div>
+        Fichar salida
+      </button>
+      <button class="clock-btn pause" id="pauseBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        Pausa
+      </button>
+    </div>
+
+    <div class="week-chart">
+      <div class="week-chart-title">Resumen semanal</div>
+      <div class="week-bars" id="weekBars">
+        <div class="week-target" style="bottom:calc(1.75rem + 100% * 8 / 9)">
+          <span class="week-target-label">8h</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-section">
+      <div class="team-header">
+        <h3>Equipo</h3>
+        <span class="badge">5 agentes</span>
+      </div>
+      <div style="overflow-x:auto">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th>Agente</th>
+            <th>Estado</th>
+            <th>Entrada</th>
+            <th>Salida</th>
+            <th class="hide-mobile">Pausa</th>
+            <th>Total hoy</th>
+            <th class="hide-mobile">Total semana</th>
+          </tr>
+        </thead>
+        <tbody id="teamBody"></tbody>
+      </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  /* --- Live timer --- */
+  var startH=9,startM=12;
+  var timerEl=document.getElementById('liveTimer');
+  function updateTimer(){
+    var now=new Date();
+    var elapsed=Math.floor((now.getHours()*60+now.getMinutes())-(startH*60+startM));
+    if(elapsed<0) elapsed=227;
+    var h=Math.floor(elapsed/60);
+    var m=elapsed%60;
+    timerEl.textContent=h+'h '+String(m).padStart(2,'0')+'m';
+  }
+  updateTimer();
+  setInterval(updateTimer,60000);
+
+  /* --- Weekly bars --- */
+  var days=[
+    {day:'Lun',hours:8.25,label:'8h 15m'},
+    {day:'Mar',hours:7.75,label:'7h 45m'},
+    {day:'Mié',hours:8.5,label:'8h 30m'},
+    {day:'Jue',hours:7.5,label:'7h 30m'},
+    {day:'Vie',hours:3.78,label:'3h 47m',today:true},
+    {day:'Sáb',hours:0,label:'—'},
+    {day:'Dom',hours:0,label:'—'}
+  ];
+  var maxH=9;
+  var barsEl=document.getElementById('weekBars');
+  days.forEach(function(d){
+    var col=document.createElement('div');
+    col.className='week-col'+(d.today?' today':'');
+    var bar=document.createElement('div');
+    bar.className='week-bar';
+    var pct=Math.max(d.hours/maxH*100,0);
+    bar.style.height=pct+'%';
+    if(d.hours===0) bar.style.opacity='0.15';
+    var hrs=document.createElement('span');
+    hrs.className='week-hours';
+    hrs.textContent=d.label;
+    var dayLabel=document.createElement('span');
+    dayLabel.className='week-day';
+    dayLabel.textContent=d.day;
+    col.appendChild(bar);
+    col.appendChild(hrs);
+    col.appendChild(dayLabel);
+    barsEl.appendChild(col);
+  });
+
+  /* --- Team table --- */
+  var team=[
+    {name:'María Pérez',initials:'MP',color:'#34d399',status:'working',statusLabel:'Trabajando',entry:'09:12',exit:'—',pause:'—',today:'3h 47m',week:'28h 30m'},
+    {name:'Álex Romero',initials:'AR',color:'#60a5fa',status:'break',statusLabel:'En pausa',entry:'08:30',exit:'—',pause:'25m',today:'4h 05m',week:'32h 15m'},
+    {name:'Carmen Vidal',initials:'CV',color:'#c084fc',status:'working',statusLabel:'Trabajando',entry:'09:00',exit:'—',pause:'—',today:'3h 59m',week:'30h 00m'},
+    {name:'Pedro Sánchez',initials:'PS',color:'#fb923c',status:'offline',statusLabel:'Desconectado',entry:'08:00',exit:'14:00',pause:'30m',today:'5h 30m',week:'35h 20m'},
+    {name:'Lucía Martín',initials:'LM',color:'#f472b6',status:'working',statusLabel:'Trabajando',entry:'10:00',exit:'—',pause:'—',today:'2h 59m',week:'22h 45m'}
+  ];
+  var tbody=document.getElementById('teamBody');
+  team.forEach(function(m){
+    var tr=document.createElement('tr');
+    var statusCls=m.status==='working'?'status-working':m.status==='break'?'status-break':'status-offline';
+    tr.innerHTML=
+      '<td><div class="agent-cell">'+
+        '<div class="agent-avatar" style="background:'+m.color+'22;color:'+m.color+'">'+m.initials+'</div>'+
+        '<span class="agent-name">'+m.name+'</span>'+
+      '</div></td>'+
+      '<td><span class="status-badge '+statusCls+'"><span class="dot"></span>'+m.statusLabel+'</span></td>'+
+      '<td>'+m.entry+'</td>'+
+      '<td class="td-muted">'+m.exit+'</td>'+
+      '<td class="hide-mobile td-muted">'+m.pause+'</td>'+
+      '<td class="td-accent">'+m.today+'</td>'+
+      '<td class="hide-mobile">'+m.week+'</td>';
+    tbody.appendChild(tr);
+  });
+
+  /* --- Button interactions --- */
+  var clockedIn=true;
+  var paused=false;
+  var clockOutBtn=document.getElementById('clockOutBtn');
+  var pauseBtn=document.getElementById('pauseBtn');
+  var clockStatus=document.querySelector('.clock-label');
+
+  clockOutBtn.addEventListener('click',function(){
+    if(clockedIn){
+      clockedIn=false;
+      paused=false;
+      clockOutBtn.textContent='Fichar entrada';
+      clockOutBtn.className='clock-btn';
+      clockOutBtn.style.background='var(--accent)';
+      clockOutBtn.style.color='var(--on-accent)';
+      pauseBtn.style.display='none';
+      clockStatus.textContent='No fichado';
+      timerEl.textContent='—';
+    } else {
+      clockedIn=true;
+      var now=new Date();
+      var hh=String(now.getHours()).padStart(2,'0');
+      var mm=String(now.getMinutes()).padStart(2,'0');
+      startH=now.getHours();startM=now.getMinutes();
+      clockOutBtn.innerHTML='<div class="clock-dot"></div> Fichar salida';
+      clockOutBtn.className='clock-btn out';
+      clockOutBtn.style.background='';
+      clockOutBtn.style.color='';
+      pauseBtn.style.display='';
+      clockStatus.textContent='Trabajando desde las '+hh+':'+mm;
+      updateTimer();
+    }
+  });
+
+  pauseBtn.addEventListener('click',function(){
+    if(!clockedIn) return;
+    if(!paused){
+      paused=true;
+      pauseBtn.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> Reanudar';
+      pauseBtn.className='clock-btn';
+      pauseBtn.style.background='var(--accent)';
+      pauseBtn.style.color='var(--on-accent)';
+      var now=new Date();
+      var hh=String(now.getHours()).padStart(2,'0');
+      var mm=String(now.getMinutes()).padStart(2,'0');
+      clockStatus.textContent='En pausa desde las '+hh+':'+mm;
+    } else {
+      paused=false;
+      pauseBtn.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pausa';
+      pauseBtn.className='clock-btn pause';
+      pauseBtn.style.background='';
+      pauseBtn.style.color='';
+      var now2=new Date();
+      var hh2=String(now2.getHours()).padStart(2,'0');
+      var mm2=String(now2.getMinutes()).padStart(2,'0');
+      clockStatus.textContent='Trabajando desde las '+hh2+':'+mm2;
+      startH=now2.getHours();startM=now2.getMinutes();
+      updateTimer();
+    }
+  });
+})();
+</script>
+</body>
+</html>{{end}}

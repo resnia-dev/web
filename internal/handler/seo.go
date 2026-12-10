@@ -26,7 +26,8 @@ func (s *SEO) Sitemap(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, `<?xml version="1.0" encoding="UTF-8"?>`)
 	fmt.Fprint(w, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
 
-	pages := []string{"/", "/blog", "/changelog", "/forum", "/privacy", "/terms"}
+	pages := []string{"/", "/blog", "/changelog", "/forum", "/privacy", "/terms",
+		"/conversations", "/calendar", "/automations", "/invoicing", "/crm", "/tickets", "/analytics", "/phone"}
 	for _, p := range pages {
 		fmt.Fprintf(w, "<url><loc>https://%s%s</loc></url>", s.domain, p)
 	}

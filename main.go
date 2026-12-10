@@ -30,6 +30,9 @@ var blogFS embed.FS
 //go:embed content/changelog/*.md
 var changelogFS embed.FS
 
+//go:embed static/favicon.svg
+var faviconSVG []byte
+
 var funcMap = template.FuncMap{
 	"safeHTML": func(s string) template.HTML { return template.HTML(s) },
 }
@@ -182,6 +185,17 @@ func main() {
 		default:
 			handler.JSONMethodNotAllowed(w)
 		}
+	})
+
+	mux.HandleFunc("/favicon.svg", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Write(faviconSVG)
+	})
+	mux.HandleFunc("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Write(faviconSVG)
 	})
 
 	mux.HandleFunc("/feed.xml", feed.RSS)
