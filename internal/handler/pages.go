@@ -10,13 +10,14 @@ type Pages struct {
 	landing *template.Template
 	privacy *template.Template
 	terms   *template.Template
+	support *template.Template
 	modules map[string]*template.Template
 	errPage *ErrorPage
 	domain  string
 }
 
-func NewPages(landing, privacy, terms *template.Template, modules map[string]*template.Template, errPage *ErrorPage, domain string) *Pages {
-	return &Pages{landing: landing, privacy: privacy, terms: terms, modules: modules, errPage: errPage, domain: domain}
+func NewPages(landing, privacy, terms, support *template.Template, modules map[string]*template.Template, errPage *ErrorPage, domain string) *Pages {
+	return &Pages{landing: landing, privacy: privacy, terms: terms, support: support, modules: modules, errPage: errPage, domain: domain}
 }
 
 func (p *Pages) Landing(w http.ResponseWriter, r *http.Request) {
@@ -48,6 +49,16 @@ func (p *Pages) Terms(w http.ResponseWriter, r *http.Request) {
 		"Description": "Terminos y condiciones de uso de Resnia.",
 		"Domain":      p.domain,
 		"Path":        "/terms",
+	})
+}
+
+func (p *Pages) Support(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	p.support.ExecuteTemplate(w, "base", map[string]interface{}{
+		"Title":       "Soporte — Resnia",
+		"Description": "Contacta con el equipo de soporte de Resnia.",
+		"Domain":      p.domain,
+		"Path":        "/support",
 	})
 }
 

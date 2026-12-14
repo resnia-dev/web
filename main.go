@@ -72,6 +72,7 @@ func main() {
 		pageTmpl("templates/landing.html"),
 		pageTmpl(base, "templates/privacy.html"),
 		pageTmpl(base, "templates/terms.html"),
+		pageTmpl(base, "templates/support.html"),
 		modules,
 		errPage,
 		cfg.BaseDomain,
@@ -125,6 +126,7 @@ func main() {
 	mux.HandleFunc("/", pages.Landing)
 	mux.HandleFunc("/privacy", pages.Privacy)
 	mux.HandleFunc("/terms", pages.Terms)
+	mux.HandleFunc("/support", pages.Support)
 	mux.HandleFunc("/conversations", pages.Module)
 	mux.HandleFunc("/calendar", pages.Module)
 	mux.HandleFunc("/automations", pages.Module)
