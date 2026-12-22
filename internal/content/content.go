@@ -4,19 +4,21 @@ import (
 	"bytes"
 	"io/fs"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/yuin/goldmark"
 )
 
-// Post represents a parsed blog or changelog entry.
+// Post represents a parsed blog, changelog, or docs entry.
 type Post struct {
 	Slug        string
 	Title       string
 	Date        time.Time
 	Description string
 	Tags        []string
+	Order       int
 	HTML        string
 }
 
@@ -118,9 +120,31 @@ func parseFrontmatter(data []byte) Post {
 					p.Tags = append(p.Tags, tag)
 				}
 			}
+		case "order":
+			if n, err := strconv.Atoi(val); err == nil {
+				p.Order = n
+			}
 		}
 	}
 	return p
+}
+
+// ByOrder sorts posts by their Order field (ascending). Posts with order 0
+// are placed after all ordered posts.
+func ByOrder(posts []Post) []Post {
+	out := make([]Post, len(posts))
+	copy(out, posts)
+	sort.SliceStable(out, func(i, j int) bool {
+		oi, oj := out[i].Order, out[j].Order
+		if oi == 0 {
+			return false
+		}
+		if oj == 0 {
+			return true
+		}
+		return oi < oj
+	})
+	return out
 }
 
 // BySlug returns the post with the given slug, or nil if not found.

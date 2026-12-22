@@ -1,0 +1,33 @@
+{{define "content"}}
+<style>
+.docs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;margin-top:1.5rem}
+.doc-card{padding:1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:.5rem;transition:border-color .15s}
+.doc-card:hover{border-color:var(--accent);text-decoration:none}
+.doc-card h3{font-size:.9375rem;font-weight:600;color:var(--ink);margin-bottom:.25rem}
+.doc-card p{font-size:.8125rem;color:var(--ink-soft);margin:0;line-height:1.5}
+.doc-card .order{font-size:.6875rem;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.docs-hero{margin-bottom:2rem}
+.docs-hero p{color:var(--ink-soft);font-size:.9375rem;margin-top:.5rem;max-width:36rem}
+.docs-links{display:flex;gap:1rem;margin-top:1.25rem;flex-wrap:wrap}
+.docs-links a{display:inline-flex;align-items:center;gap:.375rem;padding:.5rem 1rem;font-size:.8125rem;font-weight:500;border-radius:.375rem;border:1px solid var(--line);color:var(--ink);transition:border-color .15s,color .15s}
+.docs-links a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+</style>
+
+<div class="docs-hero">
+<h1>Documentaci&oacute;n</h1>
+<p>Todo lo que necesitas para integrar Resnia en tu aplicaci&oacute;n. Gu&iacute;as, referencia de API y ejemplos de c&oacute;digo.</p>
+<div class="docs-links">
+  <a href="/docs/getting-started">Empezar &rarr;</a>
+  <a href="https://api.{{.Domain}}/v1/openapi.json">OpenAPI JSON</a>
+</div>
+</div>
+
+<div class="docs-grid">
+{{range .Posts}}
+<a href="/docs/{{.Slug}}" class="doc-card">
+  <h3>{{.Title}}</h3>
+  <p>{{.Description}}</p>
+</a>
+{{end}}
+</div>
+{{end}}

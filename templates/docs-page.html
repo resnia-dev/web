@@ -1,0 +1,48 @@
+{{define "content"}}
+<style>
+.docs-layout{display:grid;grid-template-columns:14rem 1fr;gap:2.5rem;align-items:start}
+.docs-sidebar{position:sticky;top:1.5rem}
+.docs-sidebar nav{display:flex;flex-direction:column;gap:.125rem}
+.docs-sidebar a{font-size:.8125rem;color:var(--ink-soft);padding:.375rem .75rem;border-radius:.25rem;transition:color .12s,background .12s}
+.docs-sidebar a:hover{color:var(--accent);text-decoration:none;background:var(--accent-soft)}
+.docs-sidebar a.active{color:var(--accent);font-weight:600;background:var(--accent-soft)}
+.docs-sidebar h4{font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);padding:.375rem .75rem;margin-top:.5rem}
+.docs-sidebar h4:first-child{margin-top:0}
+.docs-main{min-width:0}
+.docs-main h1{font-size:1.5rem;margin-bottom:.25rem}
+.docs-main .doc-desc{color:var(--ink-soft);font-size:.875rem;margin-bottom:1.5rem}
+.docs-nav-bottom{display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+.docs-nav-bottom a{font-size:.8125rem;color:var(--accent)}
+@media(max-width:768px){
+  .docs-layout{grid-template-columns:1fr;gap:1.5rem}
+  .docs-sidebar{position:static;border-bottom:1px solid var(--line);padding-bottom:1rem}
+  .docs-sidebar nav{flex-direction:row;flex-wrap:wrap;gap:.25rem}
+}
+</style>
+
+<div class="docs-layout">
+<aside class="docs-sidebar">
+<nav>
+<h4>Gu&iacute;as</h4>
+{{range .Posts}}
+<a href="/docs/{{.Slug}}"{{if eq $.Post.Slug .Slug}} class="active"{{end}}>{{.Title}}</a>
+{{end}}
+</nav>
+<div style="margin-top:1rem;padding:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:.375rem">
+  <p style="font-size:.75rem;color:var(--ink-faint);margin:0">API Reference</p>
+  <a href="https://api.{{.Domain}}/v1/openapi.json" style="font-size:.75rem">openapi.json</a>
+</div>
+</aside>
+
+<main class="docs-main">
+<h1>{{.Post.Title}}</h1>
+{{if .Post.Description}}<p class="doc-desc">{{.Post.Description}}</p>{{end}}
+<div class="post-content">{{safeHTML .Post.HTML}}</div>
+
+<div class="docs-nav-bottom">
+{{if .Prev}}<a href="/docs/{{.Prev.Slug}}">&larr; {{.Prev.Title}}</a>{{else}}<span></span>{{end}}
+{{if .Next}}<a href="/docs/{{.Next.Slug}}">{{.Next.Title}} &rarr;</a>{{end}}
+</div>
+</main>
+</div>
+{{end}}

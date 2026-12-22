@@ -30,6 +30,9 @@ var blogFS embed.FS
 //go:embed content/changelog/*.md
 var changelogFS embed.FS
 
+//go:embed content/docs/*.md
+var docsFS embed.FS
+
 //go:embed static/favicon.svg
 var faviconSVG []byte
 
@@ -52,6 +55,11 @@ func main() {
 	changelogPosts, err := content.Load(changelogFS, "content/changelog")
 	if err != nil {
 		log.Fatalf("load changelog: %v", err)
+	}
+
+	docsPosts, err := content.Load(docsFS, "content/docs")
+	if err != nil {
+		log.Fatalf("load docs: %v", err)
 	}
 
 	base := "templates/base.html"
@@ -89,7 +97,14 @@ func main() {
 		changelogPosts,
 		cfg.BaseDomain,
 	)
-	seo := handler.NewSEO(blogPosts, cfg.BaseDomain)
+	docs := handler.NewDocs(
+		pageTmpl(base, "templates/docs-index.html"),
+		pageTmpl(base, "templates/docs-page.html"),
+		docsPosts,
+		errPage,
+		cfg.BaseDomain,
+	)
+	seo := handler.NewSEO(blogPosts, docsPosts, cfg.BaseDomain)
 	feed := handler.NewFeed(blogPosts, cfg.BaseDomain)
 
 	commentStore, err := repository.NewCommentStore(filepath.Join(cfg.DataDir, "comments"))
@@ -140,6 +155,9 @@ func main() {
 	mux.HandleFunc("/blog/", blog.Post)
 
 	mux.HandleFunc("/changelog", changelog.Index)
+
+	mux.HandleFunc("/docs", docs.Index)
+	mux.HandleFunc("/docs/", docs.Page)
 
 	mux.HandleFunc("/forum", forum.Index)
 	mux.HandleFunc("/forum/", forum.Thread)
